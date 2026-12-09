@@ -5,7 +5,6 @@ import '../models/transaction_model.dart';
 import '../providers/financial_provider.dart';
 import '../utils/currency_formatter.dart';
 import '../widgets/month_picker_modal.dart';
-import '../widgets/wallet_hero_illustration.dart';
 import 'add_transaction_screen.dart';
 import 'category_management_screen.dart';
 import 'debts_screen.dart';
@@ -65,18 +64,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final bottomPadding = safePadding.bottom + (isLandscape ? 24 : 104);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F7FF),
+      backgroundColor: const Color(0xFFF3F6FC),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFEEF4FF),
-              Color(0xFFF4F7FF),
-              Color(0xFFFFFFFF),
+              Color(0xFFEEF4FC),
+              Color(0xFFF6F8FD),
+              Color(0xFFEBF1FA),
             ],
-            stops: [0.0, 0.45, 1.0],
           ),
         ),
         child: RefreshIndicator(
@@ -84,7 +82,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           onRefresh: _handleSync,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(16, safePadding.top + (isLandscape ? 10 : 14), 16, bottomPadding),
+            padding: EdgeInsets.fromLTRB(20, safePadding.top + (isLandscape ? 10 : 12), 20, bottomPadding),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -92,30 +90,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Row(
                   children: [
                     Container(
-                      width: 42,
-                      height: 42,
+                      width: 44,
+                      height: 44,
                       decoration: BoxDecoration(
                         color: const Color(0xFF0F172A),
-                        borderRadius: BorderRadius.circular(13),
+                        borderRadius: BorderRadius.circular(14),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF0066FF).withValues(alpha: 0.14),
-                            blurRadius: 12,
+                            color: Colors.black.withValues(alpha: 0.10),
+                            blurRadius: 10,
                             offset: const Offset(0, 4),
                           ),
                         ],
                       ),
                       padding: const EdgeInsets.all(5),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(9),
                         child: Image.asset(
                           'assets/images/logo.png',
                           fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => const Icon(Icons.account_balance_wallet_rounded, color: Colors.white, size: 22),
+                          errorBuilder: (_, __, ___) => const Center(
+                            child: Text(
+                              'M',
+                              style: TextStyle(
+                                color: Color(0xFFFBBF24),
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 11),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,20 +130,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         children: [
                           Text(
                             'MaoneArt Keuangan',
-                            style: GoogleFonts.plusJakartaSans(
-                              color: const Color(0xFF101B3A),
-                              fontWeight: FontWeight.w800,
-                              fontSize: 16,
+                            style: GoogleFonts.inter(
+                              color: const Color(0xFF0F172A),
+                              fontWeight: FontWeight.w700,
+                              fontSize: 17,
                               letterSpacing: -0.3,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
+                          const SizedBox(height: 2),
                           Text(
                             'Catatan Keuangan Cerdas',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.inter(
                               color: const Color(0xFF64748B),
-                              fontSize: 11.5,
+                              fontSize: 12,
                               fontWeight: FontWeight.w500,
                             ),
                             maxLines: 1,
@@ -226,179 +234,148 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
 
-                // ==================== 2. HERO BALANCE CARD (iOS 3D WALLET) ====================
+                // ==================== 2. HERO BALANCE CARD (ASSET BG 3D WALLET) ====================
                 Container(
+                  width: double.infinity,
+                  height: isLandscape ? 168 : 178,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(24),
                     gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        Color(0xFF3B82F6),
-                        Color(0xFF006CFF),
-                        Color(0xFF0052E0),
+                        Color(0xFF0052D4),
+                        Color(0xFF0072FF),
+                        Color(0xFF38BDF8),
                       ],
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF0066FF).withValues(alpha: 0.30),
+                        color: const Color(0xFF0066FF).withValues(alpha: 0.32),
                         blurRadius: 24,
                         offset: const Offset(0, 12),
                       ),
                     ],
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(24),
                     child: Stack(
                       children: [
-                        // Soft cyan radial highlight
-                        Positioned(
-                          right: -30,
-                          top: -40,
-                          child: Container(
-                            width: 180,
-                            height: 180,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: RadialGradient(
-                                colors: [
-                                  const Color(0xFF00C6FF).withValues(alpha: 0.40),
-                                  const Color(0xFF00C6FF).withValues(alpha: 0.0),
-                                ],
-                              ),
-                            ),
+                        Positioned.fill(
+                          child: Image.asset(
+                            'assets/images/wallet_card_bg.png',
+                            fit: BoxFit.cover,
+                            alignment: Alignment.centerRight,
+                            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                           ),
                         ),
-                        // Bottom soft wave glow
-                        Positioned(
-                          left: -40,
-                          bottom: -60,
-                          child: Container(
-                            width: 220,
-                            height: 140,
+                        // Subtle left scrim for crisp balance text contrast
+                        Positioned.fill(
+                          child: DecoratedBox(
                             decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: RadialGradient(
+                              gradient: LinearGradient(
+                                begin: Alignment.centerLeft,
+                                end: Alignment.centerRight,
                                 colors: [
-                                  Colors.white.withValues(alpha: 0.14),
-                                  Colors.white.withValues(alpha: 0.0),
+                                  const Color(0xFF0052D4).withValues(alpha: 0.55),
+                                  const Color(0xFF0052D4).withValues(alpha: 0.10),
+                                  Colors.transparent,
                                 ],
+                                stops: const [0.0, 0.52, 0.85],
                               ),
                             ),
                           ),
                         ),
                         Padding(
-                          padding: EdgeInsets.fromLTRB(18, isLandscape ? 16 : 18, 14, isLandscape ? 16 : 18),
+                          padding: const EdgeInsets.all(20),
                           child: summaryAsync.when(
-                            data: (summary) => Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
+                            data: (summary) => Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Container(
-                                            padding: const EdgeInsets.all(4),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white.withValues(alpha: 0.2),
-                                              borderRadius: BorderRadius.circular(7),
-                                            ),
-                                            child: const Icon(Icons.account_balance_wallet_outlined, color: Colors.white, size: 13),
-                                          ),
-                                          const SizedBox(width: 7),
-                                          Flexible(
-                                            child: Text(
-                                              'Total Balance • Saldo Kas',
-                                              style: GoogleFonts.plusJakartaSans(
-                                                color: Colors.white.withValues(alpha: 0.88),
-                                                fontSize: 11.5,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                        ],
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.account_balance_wallet_outlined,
+                                      color: Colors.white.withValues(alpha: 0.92),
+                                      size: 16,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'Total Balance  •  Saldo Kas',
+                                      style: GoogleFonts.inter(
+                                        color: Colors.white.withValues(alpha: 0.92),
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w500,
                                       ),
-                                      const SizedBox(height: 10),
-                                      Row(
-                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                        children: [
-                                          Flexible(
-                                            child: Text(
-                                              _hideBalance ? 'Rp ••••••••' : summary.formattedBalance,
-                                              style: GoogleFonts.plusJakartaSans(
-                                                color: Colors.white,
-                                                fontSize: isLandscape ? 26 : 29,
-                                                fontWeight: FontWeight.w900,
-                                                letterSpacing: -0.6,
-                                              ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          InkWell(
-                                            onTap: () => setState(() => _hideBalance = !_hideBalance),
-                                            borderRadius: BorderRadius.circular(20),
-                                            child: Container(
-                                              padding: const EdgeInsets.all(6),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white.withValues(alpha: 0.18),
-                                                shape: BoxShape.circle,
-                                              ),
-                                              child: Icon(
-                                                _hideBalance ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                                                color: Colors.white,
-                                                size: 16,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 14),
-                                      Wrap(
-                                        spacing: 8,
-                                        runSpacing: 6,
-                                        children: [
-                                          _buildSummaryPill(
-                                            icon: Icons.arrow_downward_rounded,
-                                            iconColor: const Color(0xFF6EE7B7),
-                                            text: _hideBalance ? 'Rp ••••' : summary.formattedIncome,
-                                          ),
-                                          _buildSummaryPill(
-                                            icon: Icons.arrow_upward_rounded,
-                                            iconColor: const Color(0xFFFCA5A5),
-                                            text: _hideBalance ? 'Rp ••••' : summary.formattedExpense,
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(width: 8),
-                                WalletHeroIllustration(size: isLandscape ? 96 : 102),
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        _hideBalance ? 'Rp ••••••' : summary.formattedBalance,
+                                        style: GoogleFonts.inter(
+                                          color: Colors.white,
+                                          fontSize: 32,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: -0.6,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 14),
+                                    GestureDetector(
+                                      onTap: () => setState(() => _hideBalance = !_hideBalance),
+                                      child: Container(
+                                        padding: const EdgeInsets.all(7),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(alpha: 0.18),
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: Colors.white.withValues(alpha: 0.30),
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: Icon(
+                                          _hideBalance ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                                          color: Colors.white,
+                                          size: 16,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    _buildSummaryPill(
+                                      icon: Icons.arrow_downward_rounded,
+                                      iconColor: const Color(0xFF4ADE80),
+                                      text: _hideBalance ? '•••' : summary.formattedIncome,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    _buildSummaryPill(
+                                      icon: Icons.arrow_upward_rounded,
+                                      iconColor: const Color(0xFFFB7185),
+                                      text: _hideBalance ? '•••' : summary.formattedExpense,
+                                    ),
+                                  ],
+                                ),
                               ],
                             ),
-                            loading: () => const SizedBox(
-                              height: 116,
-                              child: Center(child: CircularProgressIndicator(color: Colors.white)),
-                            ),
-                            error: (_, __) => const SizedBox(
-                              height: 100,
-                              child: Center(child: Text('Gagal memuat saldo', style: TextStyle(color: Colors.white))),
-                            ),
+                            loading: () => const Center(child: CircularProgressIndicator(color: Colors.white)),
+                            error: (_, __) => const Center(child: Text('Gagal memuat saldo', style: TextStyle(color: Colors.white))),
                           ),
                         ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
 
                 // ==================== 3. QUICK ACTIONS (4 SEPARATE WHITE CARDS) ====================
                 Row(
@@ -407,7 +384,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: _buildQuickActionCard(
                         label: 'Top Up',
                         icon: Icons.add_rounded,
-                        gradient: const [Color(0xFF60A5FA), Color(0xFF0066FF)],
+                        gradient: const [Color(0xFF0066FF), Color(0xFF3B82F6)],
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(builder: (_) => const AddTransactionScreen(initialType: 'pemasukan')),
                         ),
@@ -418,7 +395,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: _buildQuickActionCard(
                         label: 'Bayar',
                         icon: Icons.send_rounded,
-                        gradient: const [Color(0xFFA78BFA), Color(0xFF7C3AED)],
+                        gradient: const [Color(0xFF7C3AED), Color(0xFF6366F1)],
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(builder: (_) => const AddTransactionScreen(initialType: 'pengeluaran')),
                         ),
@@ -429,7 +406,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: _buildQuickActionCard(
                         label: 'Hutang',
                         icon: Icons.receipt_long_rounded,
-                        gradient: const [Color(0xFFFBBF24), Color(0xFFF59E0B)],
+                        gradient: const [Color(0xFFF59E0B), Color(0xFFFB923C)],
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(builder: (_) => const DebtsScreen()),
                         ),
@@ -440,7 +417,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: _buildQuickActionCard(
                         label: 'Tabungan',
                         icon: Icons.savings_rounded,
-                        gradient: const [Color(0xFFF472B6), Color(0xFFEC4899)],
+                        gradient: const [Color(0xFFEC4899), Color(0xFFF43F5E)],
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(builder: (_) => const SavingsScreen()),
                         ),
@@ -497,14 +474,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ..sort((a, b) => (a.id ?? 999).compareTo(b.id ?? 999));
                     final featured = (expenseCats.length >= 4 ? expenseCats : cats).take(8).toList();
                     final pastelBg = [
-                      const Color(0xFFFEE2E2), // pink/rose soft
-                      const Color(0xFFFEF3C7), // amber soft
-                      const Color(0xFFDBEAFE), // blue soft
-                      const Color(0xFFFEF9C3), // yellow soft
-                      const Color(0xFFEDE9FE), // violet soft
-                      const Color(0xFFD1FAE5), // mint/emerald soft
-                      const Color(0xFFE0E7FF), // indigo soft
-                      const Color(0xFFF1F5F9), // slate soft
+                      const Color(0xFFFEE2E2),
+                      const Color(0xFFFEF3C7),
+                      const Color(0xFFE0F2FE),
+                      const Color(0xFFFEF9C3),
+                      const Color(0xFFEDE9FE),
+                      const Color(0xFFD1FAE5),
+                      const Color(0xFFDBEAFE),
+                      const Color(0xFFE2E8F0),
+                    ];
+                    final iconColors = [
+                      const Color(0xFFEF4444),
+                      const Color(0xFFF59E0B),
+                      const Color(0xFF0284C7),
+                      const Color(0xFFEAB308),
+                      const Color(0xFF7C3AED),
+                      const Color(0xFF10B981),
+                      const Color(0xFF2563EB),
+                      const Color(0xFF475569),
                     ];
 
                     return GridView.builder(
@@ -514,12 +501,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: isLandscape ? 8 : 4,
                         crossAxisSpacing: 10,
-                        mainAxisSpacing: 10,
-                        childAspectRatio: isLandscape ? 0.95 : 0.80,
+                        mainAxisSpacing: 12,
+                        childAspectRatio: isLandscape ? 0.95 : 0.78,
                       ),
                       itemBuilder: (ctx, i) {
                         final cat = featured[i];
                         final pastel = pastelBg[i % pastelBg.length];
+                        final icColor = iconColors[i % iconColors.length];
 
                         return InkWell(
                           onTap: () => Navigator.of(context).push(
@@ -535,46 +523,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.92),
                               borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: Colors.white, width: 1.2),
+                              border: Border.all(color: Colors.white, width: 1.5),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF0F172A).withValues(alpha: 0.05),
-                                  blurRadius: 14,
-                                  offset: const Offset(0, 4),
+                                  color: const Color(0xFF0F172A).withValues(alpha: 0.045),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 6),
                                 ),
                               ],
                             ),
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Container(
-                                  width: 44,
-                                  height: 44,
+                                  width: 42,
+                                  height: 42,
                                   decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                      colors: [
-                                        pastel,
-                                        pastel.withValues(alpha: 0.65),
-                                      ],
-                                    ),
+                                    color: pastel,
                                     borderRadius: BorderRadius.circular(14),
                                   ),
-                                  child: Icon(cat.iconData, color: cat.color, size: 22),
+                                  child: Icon(cat.iconData, color: icColor, size: 21),
                                 ),
-                                const SizedBox(height: 7),
+                                const SizedBox(height: 8),
                                 Text(
                                   cat.name,
                                   textAlign: TextAlign.center,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    color: const Color(0xFF101B3A),
-                                    fontSize: 10.5,
+                                  style: GoogleFonts.inter(
+                                    color: const Color(0xFF1E293B),
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    height: 1.15,
+                                    height: 1.2,
                                   ),
                                 ),
                               ],
