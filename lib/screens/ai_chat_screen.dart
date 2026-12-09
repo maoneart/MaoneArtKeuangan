@@ -259,24 +259,6 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                     ),
                     const SizedBox(width: 6),
                     _buildHeaderCircleBtn(
-                      icon: Icons.menu_book_rounded,
-                      color: const Color(0xFF6366F1),
-                      tooltip: 'Panduan API Key',
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const ApiKeyTutorialScreen()),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    _buildHeaderCircleBtn(
-                      icon: Icons.vpn_key_rounded,
-                      color: const Color(0xFF2563EB),
-                      tooltip: 'Atur API Key',
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const SettingsScreen()),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    _buildHeaderCircleBtn(
                       icon: Icons.refresh_rounded,
                       color: const Color(0xFF475569),
                       tooltip: 'Bersihkan Chat',
