@@ -92,7 +92,9 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
       ),
       floatingActionButton: Padding(
         padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).orientation == Orientation.landscape ? 0 : 82,
+          bottom: MediaQuery.of(context).orientation == Orientation.landscape
+              ? 0
+              : MediaQuery.of(context).padding.bottom + 12,
         ),
         child: FloatingActionButton.extended(
           onPressed: () => Navigator.of(context).push(
@@ -105,6 +107,7 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
         ),
       ),
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // Search Box & Filter Chips
@@ -172,7 +175,7 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                   }
 
                   final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
-                  final bottomPadding = MediaQuery.of(context).padding.bottom + (isLandscape ? 28 : 148);
+                  final bottomPadding = MediaQuery.of(context).padding.bottom + (isLandscape ? 24 : 84);
                   return ListView.separated(
                     padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
                     itemCount: txs.length,

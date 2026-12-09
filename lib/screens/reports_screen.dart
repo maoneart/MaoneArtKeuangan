@@ -36,7 +36,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     }
 
     final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
-    final bottomPadding = MediaQuery.of(context).padding.bottom + (isLandscape ? 28 : 104);
+    final bottomPadding = MediaQuery.of(context).padding.bottom + (isLandscape ? 20 : 20);
 
     return Scaffold(
       backgroundColor: AppTheme.bgApp,

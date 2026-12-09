@@ -400,7 +400,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final savedKey = ref.watch(geminiApiKeyProvider);
     final hasSavedKey = savedKey.trim().isNotEmpty;
     final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
-    final bottomPadding = MediaQuery.of(context).padding.bottom + (isLandscape ? 20 : 104);
+    final bottomPadding = MediaQuery.of(context).padding.bottom + (isLandscape ? 20 : 20);
 
     if (!_isInitialized && savedKey.isNotEmpty) {
       _apiKeyController.text = savedKey;
@@ -418,6 +418,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
       ),
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
           physics: const BouncingScrollPhysics(),

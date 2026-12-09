@@ -61,7 +61,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final safePadding = MediaQuery.of(context).padding;
     final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
-    final bottomPadding = safePadding.bottom + (isLandscape ? 24 : 104);
+    final bottomPadding = safePadding.bottom + (isLandscape ? 20 : 20);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF3F6FC),

@@ -360,7 +360,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                 16,
                 bottomInset > 0
                     ? bottomInset + 8
-                    : bottomSafe + (MediaQuery.of(context).orientation == Orientation.landscape ? 16 : 92),
+                    : bottomSafe + (MediaQuery.of(context).orientation == Orientation.landscape ? 16 : 12),
               ),
               decoration: const BoxDecoration(
                 color: AppTheme.cardBg,
