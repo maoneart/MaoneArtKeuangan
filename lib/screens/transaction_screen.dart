@@ -39,77 +39,160 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
       periodLabel = AppDateFormatter.formatMonthYear(monthDate);
     }
 
+    final safePadding = MediaQuery.of(context).padding;
+    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+
     return Scaffold(
-      backgroundColor: AppTheme.bgApp,
-      appBar: AppBar(
-        title: Text(
-          'Daftar Transaksi',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 18, color: AppTheme.textDark),
-        ),
-        actions: [
-          // Filter Periode Bulan (Identik Web Keuangan Month Picker Chip)
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: InkWell(
-              onTap: () {
-                MonthPickerModal.show(
-                  context,
-                  currentMonth: currentMonth,
-                  onMonthSelected: (newMonth) {
-                    ref.read(selectedMonthProvider.notifier).state = newMonth;
-                  },
-                );
-              },
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppTheme.blueLight,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.borderLight),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.calendar_month_rounded, color: AppTheme.bluePrimary, size: 15),
-                    const SizedBox(width: 5),
-                    Text(
-                      periodLabel,
-                      style: GoogleFonts.plusJakartaSans(
-                        color: AppTheme.bluePrimary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(width: 3),
-                    const Icon(Icons.keyboard_arrow_down_rounded, color: AppTheme.bluePrimary, size: 14),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+      backgroundColor: const Color(0xFFEEF4FC),
       floatingActionButton: Padding(
         padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).orientation == Orientation.landscape
-              ? 0
-              : MediaQuery.of(context).padding.bottom + 12,
+          bottom: isLandscape ? 0 : safePadding.bottom + 12,
         ),
         child: FloatingActionButton.extended(
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => const AddTransactionScreen()),
           ),
-          backgroundColor: AppTheme.bluePrimary,
+          backgroundColor: const Color(0xFF0066FF),
           foregroundColor: Colors.white,
           icon: const Icon(Icons.add_rounded, size: 20),
-          label: Text('Catat Transaksi', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 13)),
+          label: Text('Catat Transaksi', style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 13)),
         ),
       ),
-      body: SafeArea(
-        bottom: false,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFEEF4FC),
+              Color(0xFFF6F8FD),
+              Color(0xFFEBF1FA),
+            ],
+          ),
+        ),
         child: Column(
           children: [
+            // Custom iOS Glass Header (same as Beranda/Laporan)
+            Padding(
+              padding: EdgeInsets.fromLTRB(16, safePadding.top + (isLandscape ? 8 : 12), 16, 10),
+              child: Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF3B82F6), Color(0xFF0066FF)],
+                      ),
+                      borderRadius: BorderRadius.circular(13),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF0066FF).withValues(alpha: 0.25),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(Icons.swap_horiz_rounded, color: Colors.white, size: 22),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Daftar Transaksi',
+                          style: GoogleFonts.inter(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16.5,
+                            color: const Color(0xFF0F172A),
+                            letterSpacing: -0.3,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          'Catatan pemasukan & pengeluaran',
+                          style: GoogleFonts.inter(
+                            color: const Color(0xFF64748B),
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Period Filter Row below header (same as Beranda)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Periode Transaksi',
+                    style: GoogleFonts.inter(
+                      color: const Color(0xFF64748B),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () {
+                      MonthPickerModal.show(
+                        context,
+                        currentMonth: currentMonth,
+                        onMonthSelected: (newMonth) {
+                          ref.read(selectedMonthProvider.notifier).state = newMonth;
+                        },
+                      );
+                    },
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.white, width: 1.5),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF0F172A).withValues(alpha: 0.045),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.calendar_month_rounded, color: Color(0xFF0066FF), size: 14),
+                          const SizedBox(width: 6),
+                          Text(
+                            periodLabel,
+                            style: GoogleFonts.inter(
+                              color: const Color(0xFF0F172A),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(width: 3),
+                          const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF64748B), size: 16),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
             // Search Box & Filter Chips
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

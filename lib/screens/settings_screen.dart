@@ -399,8 +399,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final savedKey = ref.watch(geminiApiKeyProvider);
     final hasSavedKey = savedKey.trim().isNotEmpty;
+    final safePadding = MediaQuery.of(context).padding;
     final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
-    final bottomPadding = MediaQuery.of(context).padding.bottom + (isLandscape ? 20 : 20);
+    final bottomPadding = safePadding.bottom + (isLandscape ? 20 : 20);
 
     if (!_isInitialized && savedKey.isNotEmpty) {
       _apiKeyController.text = savedKey;
@@ -410,21 +411,81 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppTheme.bgApp,
-      appBar: AppBar(
-        title: Text(
-          'Pengaturan',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 18, color: AppTheme.textDark),
+      backgroundColor: const Color(0xFFEEF4FC),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFEEF4FC),
+              Color(0xFFF6F8FD),
+              Color(0xFFEBF1FA),
+            ],
+          ),
         ),
-      ),
-      body: SafeArea(
-        bottom: false,
         child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
+          padding: EdgeInsets.fromLTRB(16, safePadding.top + (isLandscape ? 8 : 12), 16, bottomPadding),
           physics: const BouncingScrollPhysics(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Custom iOS Glass Header (same as Laporan & Transaksi)
+              Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF3B82F6), Color(0xFF0066FF)],
+                      ),
+                      borderRadius: BorderRadius.circular(13),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF0066FF).withValues(alpha: 0.25),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(Icons.settings_rounded, color: Colors.white, size: 22),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Pengaturan',
+                          style: GoogleFonts.inter(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16.5,
+                            color: const Color(0xFF0F172A),
+                            letterSpacing: -0.3,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          'Akun, sinkronisasi & preferensi',
+                          style: GoogleFonts.inter(
+                            color: const Color(0xFF64748B),
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
               // ==================== 1. HERO BRANDING & QUICK STATUS ====================
               GlassCard(
                 padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
