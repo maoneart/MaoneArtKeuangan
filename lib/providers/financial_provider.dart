@@ -87,7 +87,7 @@ class FinancialController extends StateNotifier<AsyncValue<void>> {
 
   Future<Map<String, dynamic>> syncWithPhpMyAdmin() async {
     final db = ref.read(databaseProvider);
-    final result = await PhpMyAdminService.syncFull(db);
+    final result = await PhpMyAdminService.pullFromServer(db);
     _refreshAll();
     return result;
   }

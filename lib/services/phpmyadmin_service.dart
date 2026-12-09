@@ -380,7 +380,7 @@ class PhpMyAdminService {
             url,
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode(payload),
-          ).timeout(const Duration(seconds: 5));
+          ).timeout(const Duration(seconds: 20));
 
           if (res.statusCode == 200) {
             response = res;
@@ -391,7 +391,7 @@ class PhpMyAdminService {
       }
 
       if (response == null || response.statusCode != 200) {
-        return {'status': 'error', 'message': 'Tidak dapat terhubung ke server Apache / PHP Termux di port 8085 / 8081'};
+        return {'status': 'error', 'message': 'Tidak dapat terhubung ke server MaoneArt Keuangan. Pastikan koneksi internet Anda aktif.'};
       }
 
       if (workingBase != null && workingBase != base) {
@@ -442,6 +442,94 @@ class PhpMyAdminService {
       };
     } catch (e) {
       return {'status': 'error', 'message': 'Gagal sinkronisasi: $e'};
+    }
+  }
+
+  /// Pull-Only Sync: Mengambil data terbaru dari server hosting & memperbarui SQLite lokal
+  /// tanpa meng-upload ulang cache lama dari HP.
+  static Future<Map<String, dynamic>> pullFromServer(DatabaseHelper db) async {
+    try {
+      final base = await getServerUrl();
+      final candidates = await getCandidateUrls(base);
+
+      final currentUser = await AuthService.getCurrentUser();
+      final currentUserId = currentUser?['id'] as int? ?? 3;
+      final localApiKey = await GeminiService.getApiKey() ?? '';
+
+      final payload = {
+        'userId': currentUserId,
+        'gemini_api_key': localApiKey,
+      };
+
+      http.Response? response;
+      String? workingBase;
+
+      for (final cand in candidates) {
+        try {
+          final url = Uri.parse('$cand/sync.php');
+          final res = await http.post(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode(payload),
+          ).timeout(const Duration(seconds: 20));
+
+          if (res.statusCode == 200) {
+            response = res;
+            workingBase = cand;
+            break;
+          }
+        } catch (_) {}
+      }
+
+      if (response == null || response.statusCode != 200) {
+        return {'status': 'error', 'message': 'Tidak dapat terhubung ke server MaoneArt Keuangan. Pastikan koneksi internet Anda aktif.'};
+      }
+
+      if (workingBase != null && workingBase != base) {
+        await saveServerUrl(workingBase);
+      }
+
+      final resData = jsonDecode(response.body);
+      final serverData = resData['data'] as Map<String, dynamic>?;
+
+      int restoredTxs = 0;
+      int restoredDebts = 0;
+      int restoredSavings = 0;
+
+      if (serverData != null) {
+        final serverTxs = serverData['transactions'] as List? ?? [];
+        final serverDebts = serverData['debts'] as List? ?? [];
+        final serverSavings = serverData['savings'] as List? ?? [];
+        final serverCats = serverData['categories'] as List? ?? [];
+
+        await db.syncMasterFromServer(
+          serverTransactions: serverTxs,
+          serverDebts: serverDebts,
+          serverSavings: serverSavings,
+          serverCategories: serverCats,
+        );
+
+        restoredTxs = serverTxs.length;
+        restoredDebts = serverDebts.length;
+        restoredSavings = serverSavings.length;
+
+        final serverApiKey = serverData['gemini_api_key']?.toString().trim();
+        if (serverApiKey != null && serverApiKey.isNotEmpty && localApiKey.isEmpty) {
+          await GeminiService.saveApiKey(serverApiKey);
+        }
+      }
+
+      return {
+        'status': 'success',
+        'message': 'Sinkronisasi dari server berhasil! Data lokal sudah diperbarui sesuai hosting.',
+        'restored_to_local': {
+          'transactions': restoredTxs,
+          'debts': restoredDebts,
+          'savings': restoredSavings,
+        }
+      };
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal sinkronisasi dari server: $e'};
     }
   }
 }
