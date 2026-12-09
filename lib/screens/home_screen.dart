@@ -1,6 +1,8 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../models/category_model.dart';
 import '../models/transaction_model.dart';
 import '../providers/financial_provider.dart';
 import '../utils/currency_formatter.dart';
@@ -22,6 +24,14 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _hideBalance = false;
   bool _isSyncing = false;
+  final PageController _featurePageController = PageController();
+  int _featurePage = 0;
+
+  @override
+  void dispose() {
+    _featurePageController.dispose();
+    super.dispose();
+  }
 
   Future<void> _handleSync() async {
     if (_isSyncing) return;
@@ -479,9 +489,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
                 categoriesAsync.when(
                   data: (cats) {
-                    final expenseCats = cats.where((c) => c.type == 'pengeluaran').toList()
+                    // Urutkan kategori pengeluaran utama (id 5..12) di halaman 1, lalu sisanya di slide berikutnya
+                    final expenseMain = cats.where((c) => c.type == 'pengeluaran').toList()
                       ..sort((a, b) => (a.id ?? 999).compareTo(b.id ?? 999));
-                    final featured = (expenseCats.length >= 4 ? expenseCats : cats).take(8).toList();
+                    final incomeCats = cats.where((c) => c.type == 'pemasukan').toList()
+                      ..sort((a, b) => (a.id ?? 999).compareTo(b.id ?? 999));
+                    final ordered = [...expenseMain, ...incomeCats];
+
                     final pastelBg = [
                       const Color(0xFFFEE2E2),
                       const Color(0xFFFEF3C7),
@@ -503,76 +517,128 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       const Color(0xFF475569),
                     ];
 
-                    return GridView.builder(
-                      padding: EdgeInsets.zero,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: featured.length,
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: isLandscape ? 8 : 4,
-                        crossAxisSpacing: 10,
-                        mainAxisSpacing: 10,
-                        childAspectRatio: isLandscape ? 1.0 : 0.88,
-                      ),
-                      itemBuilder: (ctx, i) {
-                        final cat = featured[i];
-                        final pastel = pastelBg[i % pastelBg.length];
-                        final icColor = iconColors[i % iconColors.length];
+                    final perPage = isLandscape ? 8 : 8;
+                    final pages = <List<CategoryModel>>[];
+                    for (var i = 0; i < ordered.length; i += perPage) {
+                      pages.add(ordered.sublist(i, min(i + perPage, ordered.length)));
+                    }
+                    if (pages.isEmpty) return const SizedBox.shrink();
 
-                        return InkWell(
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => AddTransactionScreen(
-                                preSelectedCategory: cat,
-                                initialType: cat.type,
-                              ),
-                            ),
+                    final safePage = _featurePage.clamp(0, pages.length - 1);
+                    final screenWidth = MediaQuery.of(context).size.width - 40;
+                    final cols = isLandscape ? 8 : 4;
+                    final tileWidth = (screenWidth - (10 * (cols - 1))) / cols;
+                    final aspect = isLandscape ? 0.95 : 0.88;
+                    final tileHeight = tileWidth / aspect;
+                    final rowsCount = isLandscape ? 1 : (pages[safePage].length > 4 ? 2 : 1);
+                    final pageHeight = (tileHeight * rowsCount) + (rowsCount == 2 ? 10 : 0) + 6;
+
+                    return Column(
+                      children: [
+                        SizedBox(
+                          height: pageHeight,
+                          child: PageView.builder(
+                            controller: _featurePageController,
+                            itemCount: pages.length,
+                            onPageChanged: (idx) => setState(() => _featurePage = idx),
+                            itemBuilder: (ctx, pageIdx) {
+                              final pageCats = pages[pageIdx];
+                              return GridView.builder(
+                                padding: EdgeInsets.zero,
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: pageCats.length,
+                                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: cols,
+                                  crossAxisSpacing: 10,
+                                  mainAxisSpacing: 10,
+                                  childAspectRatio: aspect,
+                                ),
+                                itemBuilder: (ctx, i) {
+                                  final cat = pageCats[i];
+                                  final globalIdx = pageIdx * perPage + i;
+                                  final pastel = pastelBg[globalIdx % pastelBg.length];
+                                  final icColor = iconColors[globalIdx % iconColors.length];
+
+                                  return InkWell(
+                                    onTap: () => Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => AddTransactionScreen(
+                                          preSelectedCategory: cat,
+                                          initialType: cat.type,
+                                        ),
+                                      ),
+                                    ),
+                                    borderRadius: BorderRadius.circular(18),
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(alpha: 0.92),
+                                        borderRadius: BorderRadius.circular(18),
+                                        border: Border.all(color: Colors.white, width: 1.5),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: const Color(0xFF0F172A).withValues(alpha: 0.045),
+                                            blurRadius: 14,
+                                            offset: const Offset(0, 5),
+                                          ),
+                                        ],
+                                      ),
+                                      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                      child: Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Container(
+                                            width: 40,
+                                            height: 40,
+                                            decoration: BoxDecoration(
+                                              color: pastel,
+                                              borderRadius: BorderRadius.circular(13),
+                                            ),
+                                            child: Icon(cat.iconData, color: icColor, size: 20),
+                                          ),
+                                          const SizedBox(height: 6),
+                                          Text(
+                                            cat.name,
+                                            textAlign: TextAlign.center,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: GoogleFonts.inter(
+                                              color: const Color(0xFF1E293B),
+                                              fontSize: 9.8,
+                                              fontWeight: FontWeight.w600,
+                                              letterSpacing: -0.2,
+                                              height: 1.15,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
                           ),
-                          borderRadius: BorderRadius.circular(18),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.92),
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: Colors.white, width: 1.5),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF0F172A).withValues(alpha: 0.045),
-                                  blurRadius: 16,
-                                  offset: const Offset(0, 6),
+                        ),
+                        if (pages.length > 1) ...[
+                          const SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: List.generate(pages.length, (i) {
+                              final active = i == safePage;
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                width: active ? 20 : 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: active ? const Color(0xFF007AFF) : const Color(0xFFCBD5E1),
+                                  borderRadius: BorderRadius.circular(4),
                                 ),
-                              ],
-                            ),
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  width: 42,
-                                  height: 42,
-                                  decoration: BoxDecoration(
-                                    color: pastel,
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                  child: Icon(cat.iconData, color: icColor, size: 21),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  cat.name,
-                                  textAlign: TextAlign.center,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.inter(
-                                    color: const Color(0xFF1E293B),
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.2,
-                                  ),
-                                ),
-                              ],
-                            ),
+                              );
+                            }),
                           ),
-                        );
-                      },
+                        ],
+                      ],
                     );
                   },
                   loading: () => const SizedBox(height: 90, child: Center(child: CircularProgressIndicator())),

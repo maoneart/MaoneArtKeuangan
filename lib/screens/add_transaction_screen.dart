@@ -593,7 +593,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
                                               style: GoogleFonts.inter(
-                                                fontSize: 10.5,
+                                                fontSize: 9.8,
+                                                letterSpacing: -0.2,
                                                 height: 1.15,
                                                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                                                 color: const Color(0xFF1E293B),

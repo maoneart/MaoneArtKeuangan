@@ -613,89 +613,91 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
               // ==================== SECTION 1: KECERDASAN BUATAN & AI ====================
               _buildSectionTitle('KECERDASAN BUATAN & AI'),
-              _buildMenuCard(
-                icon: Icons.auto_awesome_rounded,
-                iconGradient: const LinearGradient(colors: [Color(0xFF8B5CF6), Color(0xFF0047CC)]),
-                title: 'Google Gemini AI',
-                subtitle: 'Atur API Key, koneksi AI & curhat transaksi',
-                badgeText: hasSavedKey ? 'Aktif' : 'Belum Diatur',
-                badgeColor: hasSavedKey ? AppTheme.greenSoft : const Color(0xFFFEF3C7),
-                badgeTextColor: hasSavedKey ? const Color(0xFF047857) : const Color(0xFFD97706),
-                onTap: () => _showGeminiSettingsModal(context, hasSavedKey),
-              ),
-              const SizedBox(height: 8),
-              _buildMenuCard(
-                icon: Icons.menu_book_rounded,
-                iconGradient: const LinearGradient(colors: [Color(0xFF6366F1), Color(0xFF4338CA)]),
-                title: 'Panduan Gemini API Key',
-                subtitle: 'Tutorial langkah demi langkah buat key gratis',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const ApiKeyTutorialScreen()),
+              _buildIosGroupedSection([
+                _buildIosRow(
+                  icon: Icons.auto_awesome_rounded,
+                  iconBg: const Color(0xFF5856D6),
+                  title: 'Google Gemini AI',
+                  subtitle: 'Atur API Key, koneksi AI & curhat transaksi',
+                  badgeText: hasSavedKey ? 'Aktif' : 'Belum Diatur',
+                  badgeColor: hasSavedKey ? const Color(0xFFD1FAE5) : const Color(0xFFFEF3C7),
+                  badgeTextColor: hasSavedKey ? const Color(0xFF047857) : const Color(0xFFD97706),
+                  onTap: () => _showGeminiSettingsModal(context, hasSavedKey),
                 ),
-              ),
+                _buildIosRow(
+                  icon: Icons.menu_book_rounded,
+                  iconBg: const Color(0xFF007AFF),
+                  title: 'Panduan Gemini API Key',
+                  subtitle: 'Tutorial langkah demi langkah buat key gratis',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const ApiKeyTutorialScreen()),
+                  ),
+                ),
+              ]),
               const SizedBox(height: 18),
 
               // ==================== SECTION 2: SINKRONISASI DATA ====================
               _buildSectionTitle('SINKRONISASI DATA'),
-              _buildMenuCard(
-                icon: Icons.sync_rounded,
-                iconGradient: const LinearGradient(colors: [Color(0xFF3B82F6), Color(0xFF1D4ED8)]),
-                title: 'Sinkronisasi Data Kas',
-                subtitle: 'Cadangkan & selaraskan seluruh catatan kas ke cloud',
-                badgeText: _isSyncing ? 'Menyinkronkan...' : 'Sinkronkan',
-                badgeColor: _isSyncing ? const Color(0xFFFEF3C7) : AppTheme.greenSoft,
-                badgeTextColor: _isSyncing ? const Color(0xFFD97706) : const Color(0xFF047857),
-                onTap: () {
-                  if (!_isSyncing) _syncData();
-                },
-              ),
+              _buildIosGroupedSection([
+                _buildIosRow(
+                  icon: Icons.sync_rounded,
+                  iconBg: const Color(0xFF34C759),
+                  title: 'Sinkronisasi Data Kas',
+                  subtitle: 'Tarik & selaraskan seluruh catatan kas dari cloud',
+                  badgeText: _isSyncing ? 'Sync...' : 'Sync',
+                  badgeColor: _isSyncing ? const Color(0xFFFEF3C7) : const Color(0xFFD1FAE5),
+                  badgeTextColor: _isSyncing ? const Color(0xFFD97706) : const Color(0xFF047857),
+                  onTap: () {
+                    if (!_isSyncing) _syncData();
+                  },
+                ),
+              ]),
               const SizedBox(height: 18),
 
               // ==================== SECTION 3: PANDUAN & KELOLA DATA ====================
               _buildSectionTitle('PANDUAN & MANAJEMEN DATA'),
-              _buildMenuCard(
-                icon: Icons.slideshow_rounded,
-                iconGradient: const LinearGradient(colors: [Color(0xFF3B82F6), Color(0xFF1D4ED8)]),
-                title: 'Panduan & Intro Aplikasi',
-                subtitle: '4 Slide interaktif penjelasan fitur & tips buku kas',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const OnboardingScreen(isFromSettings: true)),
+              _buildIosGroupedSection([
+                _buildIosRow(
+                  icon: Icons.slideshow_rounded,
+                  iconBg: const Color(0xFF007AFF),
+                  title: 'Panduan & Intro Aplikasi',
+                  subtitle: '4 Slide interaktif penjelasan fitur & tips buku kas',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const OnboardingScreen(isFromSettings: true)),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              _buildMenuCard(
-                icon: Icons.delete_sweep_rounded,
-                iconGradient: const LinearGradient(colors: [Color(0xFFEF4444), Color(0xFFB91C1C)]),
-                title: 'Reset / Kosongkan Data Transaksi',
-                subtitle: 'Bersihkan seluruh catatan kas untuk mulai dari 0',
-                isDestructive: true,
-                onTap: () => _showResetDataModal(context),
-              ),
+                _buildIosRow(
+                  icon: Icons.delete_sweep_rounded,
+                  iconBg: const Color(0xFFFF3B30),
+                  title: 'Reset / Kosongkan Data Transaksi',
+                  subtitle: 'Bersihkan seluruh catatan kas untuk mulai dari 0',
+                  isDestructive: true,
+                  onTap: () => _showResetDataModal(context),
+                ),
+              ]),
               const SizedBox(height: 18),
 
-              // ==================== SECTION 4: TENTANG ====================
-              _buildSectionTitle('INFORMASI APLIKASI'),
-              _buildMenuCard(
-                icon: Icons.info_outline_rounded,
-                iconGradient: const LinearGradient(colors: [Color(0xFF10B981), Color(0xFF047857)]),
-                title: 'Tentang MaoneArt Keuangan',
-                subtitle: 'Pengembang (Hermawan), fitur lengkap & info rilis',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const AboutScreen()),
+              // ==================== SECTION 4: TENTANG & AKUN ====================
+              _buildSectionTitle('INFORMASI & AKUN'),
+              _buildIosGroupedSection([
+                _buildIosRow(
+                  icon: Icons.info_outline_rounded,
+                  iconBg: const Color(0xFF34C759),
+                  title: 'Tentang MaoneArt Keuangan',
+                  subtitle: 'Pengembang (Hermawan), fitur lengkap & info rilis',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AboutScreen()),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 18),
-
-              // ==================== SECTION 5: AKUN & KEAMANAN ====================
-              _buildSectionTitle('AKUN & KEAMANAN'),
-              _buildMenuCard(
-                icon: Icons.logout_rounded,
-                iconGradient: const LinearGradient(colors: [Color(0xFFEF4444), Color(0xFFDC2626)]),
-                title: 'Keluar Akun (Logout)',
-                subtitle: 'Keluar dari sesi akun MaoneArt Keuangan',
-                isDestructive: true,
-                onTap: () => _handleLogout(context),
-              ),
+                _buildIosRow(
+                  icon: Icons.logout_rounded,
+                  iconBg: const Color(0xFFFF3B30),
+                  title: 'Keluar Akun (Logout)',
+                  subtitle: 'Keluar dari sesi akun MaoneArt Keuangan',
+                  isDestructive: true,
+                  onTap: () => _handleLogout(context),
+                ),
+              ]),
               const SizedBox(height: 24),
 
               Center(
@@ -730,9 +732,38 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildMenuCard({
+  Widget _buildIosGroupedSection(List<Widget> rows) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white, width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withValues(alpha: 0.045),
+            blurRadius: 16,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Column(
+          children: [
+            for (int i = 0; i < rows.length; i++) ...[
+              rows[i],
+              if (i < rows.length - 1)
+                const Divider(height: 1, thickness: 1, indent: 58, color: Color(0xFFF1F5F9)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIosRow({
     required IconData icon,
-    required LinearGradient iconGradient,
+    required Color iconBg,
     required String title,
     required String subtitle,
     String? badgeText,
@@ -745,78 +776,65 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: GlassCard(
-          padding: const EdgeInsets.all(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
-                  gradient: iconGradient,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: iconGradient.colors.first.withValues(alpha: 0.25),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+                  color: iconBg,
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(icon, color: Colors.white, size: 20),
+                child: Icon(icon, color: Colors.white, size: 18),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: GoogleFonts.inter(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13.5,
-                              color: isDestructive ? AppTheme.redMain : AppTheme.textDark,
-                            ),
-                          ),
-                        ),
-                        if (badgeText != null) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: badgeColor ?? AppTheme.blueLight,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              badgeText,
-                              style: GoogleFonts.inter(
-                                color: badgeTextColor ?? AppTheme.bluePrimary,
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
+                    Text(
+                      title,
+                      style: GoogleFonts.inter(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                        color: isDestructive ? const Color(0xFFFF3B30) : const Color(0xFF0F172A),
+                      ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 1),
                     Text(
                       subtitle,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(
-                        color: AppTheme.textMuted,
+                        color: const Color(0xFF64748B),
                         fontSize: 11,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              const Icon(Icons.chevron_right_rounded, color: Color(0xFF94A3B8), size: 20),
+              if (badgeText != null) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: badgeColor ?? const Color(0xFFEEF4FF),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    badgeText,
+                    style: GoogleFonts.inter(
+                      color: badgeTextColor ?? const Color(0xFF007AFF),
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(width: 6),
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFFC7C7CC), size: 20),
             ],
           ),
         ),
