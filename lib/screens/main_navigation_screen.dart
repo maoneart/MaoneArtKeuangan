@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -172,65 +173,130 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
       );
     }
 
-    // Portrait Mode Bottom Navigation Bar
+    // Portrait Mode Floating Glassmorphism Bottom Navigation Bar
     return Scaffold(
-      backgroundColor: AppTheme.bgApp,
+      backgroundColor: const Color(0xFFF4F7FF),
+      extendBody: true,
       body: IndexedStack(
         index: _currentIndex,
         children: screens,
       ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: AppTheme.cardBg,
-          border: Border(top: BorderSide(color: AppTheme.borderLight, width: 1)),
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x140F172A),
-              blurRadius: 20,
-              offset: Offset(0, -4),
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.fromLTRB(16, 0, 16, safePadding.bottom + 10),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(32),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: Container(
+              height: 68,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.88),
+                borderRadius: BorderRadius.circular(32),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  width: 1.2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF0F172A).withValues(alpha: 0.08),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _buildFloatingNavItem(0, Icons.home_rounded, 'Beranda'),
+                  _buildFloatingNavItem(1, Icons.swap_horiz_rounded, 'Transaksi'),
+                  _buildCenterSparkleButton(),
+                  _buildFloatingNavItem(3, Icons.bar_chart_rounded, 'Laporan'),
+                  _buildFloatingNavItem(4, Icons.settings_rounded, 'Pengaturan'),
+                ],
+              ),
             ),
-          ],
+          ),
         ),
-        child: SafeArea(
-          top: false,
-          child: BottomNavigationBar(
-            currentIndex: _currentIndex,
-            onTap: _onTabChanged,
-            backgroundColor: AppTheme.cardBg,
-            selectedItemColor: AppTheme.bluePrimary,
-            unselectedItemColor: AppTheme.textMuted,
-            selectedFontSize: 11,
-            unselectedFontSize: 10,
-            type: BottomNavigationBarType.fixed,
-            elevation: 0,
-            items: const [
-              BottomNavigationBarItem(
-                icon: Icon(Icons.home_rounded),
-                activeIcon: Icon(Icons.home_rounded, color: AppTheme.bluePrimary),
-                label: 'Beranda',
+      ),
+    );
+  }
+
+  Widget _buildFloatingNavItem(int index, IconData icon, String label) {
+    final isSelected = _currentIndex == index;
+    return Expanded(
+      child: InkWell(
+        onTap: () => _onTabChanged(index),
+        borderRadius: BorderRadius.circular(22),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          decoration: isSelected
+              ? BoxDecoration(
+                  color: const Color(0xFFE0EDFF).withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(22),
+                )
+              : null,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 22,
+                color: isSelected ? const Color(0xFF0066FF) : const Color(0xFF64748B),
               ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.receipt_long_rounded),
-                activeIcon: Icon(Icons.receipt_long_rounded, color: AppTheme.bluePrimary),
-                label: 'Transaksi',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.auto_awesome_rounded),
-                activeIcon: Icon(Icons.auto_awesome_rounded, color: Color(0xFF8B5CF6)),
-                label: 'Chat AI',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.bar_chart_rounded),
-                activeIcon: Icon(Icons.bar_chart_rounded, color: AppTheme.bluePrimary),
-                label: 'Laporan',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.settings_rounded),
-                activeIcon: Icon(Icons.settings_rounded, color: AppTheme.bluePrimary),
-                label: 'Pengaturan',
+              const SizedBox(height: 2),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 10,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: isSelected ? const Color(0xFF0066FF) : const Color(0xFF64748B),
+                ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCenterSparkleButton() {
+    final isSelected = _currentIndex == 2;
+    return GestureDetector(
+      onTap: () => _onTabChanged(2),
+      child: Container(
+        width: 50,
+        height: 50,
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFF3B82F6),
+              Color(0xFF0066FF),
+            ],
+          ),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF00C6FF) : Colors.white.withValues(alpha: 0.8),
+            width: isSelected ? 2 : 1.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0066FF).withValues(alpha: isSelected ? 0.45 : 0.30),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: const Icon(
+          Icons.auto_awesome_rounded,
+          color: Colors.white,
+          size: 24,
         ),
       ),
     );
