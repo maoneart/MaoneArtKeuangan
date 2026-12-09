@@ -268,8 +268,8 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     return GestureDetector(
       onTap: () => _onTabChanged(2),
       child: Container(
-        width: 50,
-        height: 50,
+        width: 54,
+        height: 54,
         margin: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
@@ -277,18 +277,18 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF3B82F6),
+              Color(0xFF60A5FA),
               Color(0xFF0066FF),
             ],
           ),
           border: Border.all(
-            color: isSelected ? const Color(0xFF00C6FF) : Colors.white.withValues(alpha: 0.8),
-            width: isSelected ? 2 : 1.5,
+            color: isSelected ? const Color(0xFF00C6FF) : Colors.white.withValues(alpha: 0.9),
+            width: isSelected ? 2.5 : 2.0,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0066FF).withValues(alpha: isSelected ? 0.45 : 0.30),
-              blurRadius: 16,
+              color: const Color(0xFF0066FF).withValues(alpha: isSelected ? 0.50 : 0.34),
+              blurRadius: 18,
               offset: const Offset(0, 6),
             ),
           ],
@@ -296,7 +296,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
         child: const Icon(
           Icons.auto_awesome_rounded,
           color: Colors.white,
-          size: 24,
+          size: 25,
         ),
       ),
     );

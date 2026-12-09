@@ -231,7 +231,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 // ==================== 2. HERO BALANCE CARD (iOS 3D WALLET) ====================
                 Container(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(26),
+                    borderRadius: BorderRadius.circular(28),
                     gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -250,7 +250,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ],
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(26),
+                    borderRadius: BorderRadius.circular(28),
                     child: Stack(
                       children: [
                         // Soft cyan radial highlight
@@ -493,7 +493,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
                 categoriesAsync.when(
                   data: (cats) {
-                    final expenseCats = cats.where((c) => c.type == 'pengeluaran').toList();
+                    final expenseCats = cats.where((c) => c.type == 'pengeluaran').toList()
+                      ..sort((a, b) => (a.id ?? 999).compareTo(b.id ?? 999));
                     final featured = (expenseCats.length >= 4 ? expenseCats : cats).take(8).toList();
                     final pastelBg = [
                       const Color(0xFFFEE2E2), // pink/rose soft
