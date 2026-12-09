@@ -495,14 +495,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ];
 
                     return GridView.builder(
+                      padding: EdgeInsets.zero,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: featured.length,
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: isLandscape ? 8 : 4,
                         crossAxisSpacing: 10,
-                        mainAxisSpacing: 12,
-                        childAspectRatio: isLandscape ? 0.95 : 0.78,
+                        mainAxisSpacing: 10,
+                        childAspectRatio: isLandscape ? 1.0 : 0.88,
                       ),
                       itemBuilder: (ctx, i) {
                         final cat = featured[i];
@@ -568,7 +569,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   loading: () => const SizedBox(height: 90, child: Center(child: CircularProgressIndicator())),
                   error: (_, __) => const SizedBox.shrink(),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 18),
 
                 // ==================== 5. TRANSAKSI TERAKHIR ====================
                 Row(
@@ -663,6 +664,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
                     final recent = txs.take(6).toList();
                     return ListView.separated(
+                      padding: EdgeInsets.zero,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: recent.length,
