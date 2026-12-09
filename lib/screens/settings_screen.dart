@@ -224,11 +224,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             children: [
                               Text(
                                 'Pengaturan Google Gemini AI',
-                                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.textDark),
+                                style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.textDark),
                               ),
                               Text(
                                 isKeyActive ? 'Status: Kunci AI Aktif ✅' : 'Status: Belum Terhubung ⚠️',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.inter(
                                   fontSize: 11.5,
                                   color: isKeyActive ? AppTheme.greenMain : const Color(0xFFD97706),
                                   fontWeight: FontWeight.w600,
@@ -242,14 +242,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     const SizedBox(height: 14),
                     Text(
                       'Kunci Gemini API digunakan untuk fitur "Chat AI" agar asisten dapat menganalisis dan mencatat curhat keuangan Anda secara otomatis.',
-                      style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 12, height: 1.45),
+                      style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12, height: 1.45),
                     ),
                     const SizedBox(height: 14),
 
                     TextField(
                       controller: _apiKeyController,
                       obscureText: _obscureKey,
-                      style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 13),
+                      style: GoogleFonts.inter(color: AppTheme.textDark, fontSize: 13),
                       decoration: InputDecoration(
                         labelText: 'Gemini API Key',
                         hintText: 'Tempel API Key (AIzaSy... / AQ...)',
@@ -286,7 +286,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               ),
                               icon: const Icon(Icons.help_outline_rounded, size: 16),
-                              label: Text('Panduan Key', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 12)),
+                              label: Text('Panduan Key', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 12)),
                             ),
                           ),
                         ),
@@ -306,7 +306,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               ),
                               icon: const Icon(Icons.save_rounded, size: 16),
-                              label: Text('Simpan Key', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 12)),
+                              label: Text('Simpan Key', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 12)),
                             ),
                           ),
                         ),
@@ -327,7 +327,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           icon: const Icon(Icons.delete_outline_rounded, color: AppTheme.redMain, size: 16),
                           label: Text(
                             'Hapus API Key dari Perangkat & Database',
-                            style: GoogleFonts.plusJakartaSans(color: AppTheme.redMain, fontSize: 12, fontWeight: FontWeight.bold),
+                            style: GoogleFonts.inter(color: AppTheme.redMain, fontSize: 12, fontWeight: FontWeight.bold),
                           ),
                         ),
                       ),
@@ -524,7 +524,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             children: [
                               Text(
                                 'MaoneArt Keuangan',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.inter(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 17,
                                   color: AppTheme.textDark,
@@ -533,7 +533,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               const SizedBox(height: 2),
                               Text(
                                 'Developer: Hermawan • v1.2.1',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.inter(
                                   color: AppTheme.textMuted,
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w600,
@@ -566,7 +566,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 Expanded(
                                   child: Text(
                                     hasSavedKey ? 'AI: Aktif ✅' : 'AI: Belum ⚠️',
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.inter(
                                       color: hasSavedKey ? const Color(0xFF15803D) : const Color(0xFFB45309),
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
@@ -593,7 +593,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 Expanded(
                                   child: Text(
                                     _serverStatus == 'connected' ? 'Server: Aktif 🟢' : 'Server: Off 🔴',
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.inter(
                                       color: _serverStatus == 'connected' ? const Color(0xFF15803D) : const Color(0xFFB91C1C),
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
@@ -701,7 +701,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Center(
                 child: Text(
                   '© 2026 MaoneArt • Developer: Hermawan',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.inter(
                     color: AppTheme.textLight,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -720,7 +720,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       padding: const EdgeInsets.only(left: 4, bottom: 8),
       child: Text(
         title,
-        style: GoogleFonts.plusJakartaSans(
+        style: GoogleFonts.inter(
           color: AppTheme.textMuted,
           fontSize: 11,
           fontWeight: FontWeight.w800,
@@ -776,7 +776,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         Expanded(
                           child: Text(
                             title,
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.inter(
                               fontWeight: FontWeight.bold,
                               fontSize: 13.5,
                               color: isDestructive ? AppTheme.redMain : AppTheme.textDark,
@@ -793,7 +793,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                             child: Text(
                               badgeText,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.inter(
                                 color: badgeTextColor ?? AppTheme.bluePrimary,
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.bold,
@@ -807,7 +807,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Text(
                       subtitle,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.inter(
                         color: AppTheme.textMuted,
                         fontSize: 11,
                       ),

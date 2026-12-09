@@ -18,7 +18,7 @@ class AboutScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           'Tentang Aplikasi',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 17, color: AppTheme.textDark),
+          style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 17, color: AppTheme.textDark),
         ),
       ),
       body: SafeArea(
@@ -60,7 +60,7 @@ class AboutScreen extends StatelessWidget {
                     const SizedBox(height: 14),
                     Text(
                       'MaoneArt Keuangan',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.inter(
                         fontWeight: FontWeight.w900,
                         fontSize: 20,
                         color: AppTheme.textDark,
@@ -75,7 +75,7 @@ class AboutScreen extends StatelessWidget {
                       ),
                       child: Text(
                         'Versi 1.5.0 (Official Release)',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.inter(
                           color: AppTheme.bluePrimary,
                           fontWeight: FontWeight.bold,
                           fontSize: 11,
@@ -86,7 +86,7 @@ class AboutScreen extends StatelessWidget {
                     Text(
                       'Aplikasi Manajemen Keuangan Pribadi, Arus Kas Harian, Hutang Piutang, dan Tabungan Impian Cerdas berbasis Flutter & SQLite 100% Offline.',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.inter(
                         color: AppTheme.textMuted,
                         fontSize: 12,
                         height: 1.5,
@@ -204,7 +204,7 @@ class AboutScreen extends StatelessWidget {
                         icon: const Icon(Icons.slideshow_rounded, size: 16),
                         label: Text(
                           'Panduan Intro',
-                          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 12),
+                          style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 12),
                         ),
                       ),
                     ),
@@ -226,7 +226,7 @@ class AboutScreen extends StatelessWidget {
                         icon: const Icon(Icons.menu_book_rounded, size: 16),
                         label: Text(
                           'Panduan API Key',
-                          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 12),
+                          style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 12),
                         ),
                       ),
                     ),
@@ -239,7 +239,7 @@ class AboutScreen extends StatelessWidget {
               Center(
                 child: Text(
                   '© 2026 MaoneArt • Developer: Hermawan',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.inter(
                     color: AppTheme.textLight,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -259,7 +259,7 @@ class AboutScreen extends StatelessWidget {
       padding: const EdgeInsets.only(left: 4, bottom: 8),
       child: Text(
         title,
-        style: GoogleFonts.plusJakartaSans(
+        style: GoogleFonts.inter(
           color: AppTheme.textMuted,
           fontSize: 11,
           fontWeight: FontWeight.w800,
@@ -275,11 +275,11 @@ class AboutScreen extends StatelessWidget {
       children: [
         Text(
           label,
-          style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 12, fontWeight: FontWeight.w600),
+          style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12, fontWeight: FontWeight.w600),
         ),
         Text(
           value,
-          style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 12, fontWeight: FontWeight.bold),
+          style: GoogleFonts.inter(color: AppTheme.textDark, fontSize: 12, fontWeight: FontWeight.bold),
         ),
       ],
     );
@@ -319,7 +319,7 @@ class AboutScreen extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.inter(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
                     color: AppTheme.textDark,
@@ -328,7 +328,7 @@ class AboutScreen extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   description,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.inter(
                     color: AppTheme.textMuted,
                     fontSize: 11.5,
                     height: 1.4,
@@ -358,7 +358,7 @@ class AboutScreen extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.inter(
                   fontWeight: FontWeight.bold,
                   fontSize: 12.5,
                   color: AppTheme.textDark,
@@ -367,7 +367,7 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 desc,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.inter(
                   color: AppTheme.textMuted,
                   fontSize: 11,
                   height: 1.4,

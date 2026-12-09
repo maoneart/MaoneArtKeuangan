@@ -404,7 +404,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             children: [
               const Icon(Icons.bar_chart_rounded, color: AppTheme.textLight, size: 44),
               const SizedBox(height: 8),
-              Text('Belum ada data untuk grafik batang mingguan', style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 12)),
+              Text('Belum ada data untuk grafik batang mingguan', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12)),
             ],
           ),
         ),
@@ -473,18 +473,18 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         children: [
           Text(
             'Grafik Batang: Arus Kas Mingguan',
-            style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 15),
+            style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 15),
           ),
           const SizedBox(height: 6),
           Row(
             children: [
               Container(width: 10, height: 10, decoration: BoxDecoration(color: AppTheme.greenMain, borderRadius: BorderRadius.circular(3))),
               const SizedBox(width: 6),
-              Text('Pemasukan (+)', style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
+              Text('Pemasukan (+)', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
               const SizedBox(width: 16),
               Container(width: 10, height: 10, decoration: BoxDecoration(color: AppTheme.redMain, borderRadius: BorderRadius.circular(3))),
               const SizedBox(width: 6),
-              Text('Pengeluaran (-)', style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
+              Text('Pengeluaran (-)', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
             ],
           ),
           const SizedBox(height: 18),
@@ -527,7 +527,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                           child: Text(
                             CurrencyFormatter.formatCompact(val),
                             textAlign: TextAlign.right,
-                            style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 10, fontWeight: FontWeight.w600),
+                            style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 10, fontWeight: FontWeight.w600),
                           ),
                         );
                       },
@@ -545,7 +545,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                             child: Text(
                               weekLabels[idx],
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 10, fontWeight: FontWeight.bold),
+                              style: GoogleFonts.inter(color: AppTheme.textDark, fontSize: 10, fontWeight: FontWeight.bold),
                             ),
                           );
                         }
@@ -580,7 +580,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             children: [
               const Icon(Icons.pie_chart_outline_rounded, color: AppTheme.textLight, size: 44),
               const SizedBox(height: 8),
-              Text('Belum ada data pengeluaran untuk dianalisis', style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 12)),
+              Text('Belum ada data pengeluaran untuk dianalisis', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12)),
             ],
           ),
         ),
@@ -612,7 +612,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           value: sum,
           title: '$percentage%',
           radius: radius,
-          titleStyle: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
+          titleStyle: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
         ),
       );
       idx++;
@@ -625,7 +625,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         children: [
           Text(
             'Grafik Lingkaran: Proporsi Pengeluaran',
-            style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 15),
+            style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 15),
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -663,12 +663,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   Expanded(
                     child: Text(
                       entry.key,
-                      style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 12, fontWeight: FontWeight.w500),
+                      style: GoogleFonts.inter(color: AppTheme.textDark, fontSize: 12, fontWeight: FontWeight.w500),
                     ),
                   ),
                   Text(
                     '$percent% • ${CurrencyFormatter.formatRupiah(entry.value)}',
-                    style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 12),
+                    style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 12),
                   ),
                 ],
               ),

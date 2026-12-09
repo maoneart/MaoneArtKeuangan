@@ -190,7 +190,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
                             alignment: Alignment.center,
                             child: Text(
                               'Pengeluaran (-)',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.inter(
                                 color: _type == 'pengeluaran' ? Colors.white : AppTheme.textMuted,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
@@ -214,7 +214,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
                             alignment: Alignment.center,
                             child: Text(
                               'Pemasukan (+)',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.inter(
                                 color: _type == 'pemasukan' ? Colors.white : AppTheme.textMuted,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
@@ -231,7 +231,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
                 // Symmetrical Luxury Nominal Box with "Rp"
                 Text(
                   'NOMINAL TRANSAKSI',
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.5),
+                  style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.5),
                 ),
                 const SizedBox(height: 6),
                 Container(
@@ -248,7 +248,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
                     children: [
                       Text(
                         'Rp',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.inter(
                           color: AppTheme.textDark,
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
@@ -261,7 +261,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
                           keyboardType: TextInputType.number,
                           inputFormatters: [ThousandsSeparatorInputFormatter()],
                           autofocus: true,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.inter(
                             color: _type == 'pemasukan' ? AppTheme.greenMain : AppTheme.redMain,
                             fontSize: 26,
                             fontWeight: FontWeight.w900,
@@ -283,7 +283,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
                 // Pilih Kategori
                 Text(
                   'PILIH KATEGORI',
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.5),
+                  style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.5),
                 ),
                 const SizedBox(height: 8),
 
@@ -330,7 +330,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
                                   const SizedBox(width: 6),
                                   Text(
                                     cat.name,
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.inter(
                                       color: isSelected ? AppTheme.textDark : AppTheme.textBody,
                                       fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                                       fontSize: 12,
@@ -373,7 +373,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
                         const SizedBox(width: 8),
                         Text(
                           AppDateFormatter.formatFull(_selectedDate),
-                          style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 13),
+                          style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 13),
                         ),
                       ],
                     ),
@@ -384,7 +384,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
                 // Catatan
                 TextField(
                   controller: _noteController,
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 13),
+                  style: GoogleFonts.inter(color: AppTheme.textDark, fontSize: 13),
                   decoration: InputDecoration(
                     hintText: 'Keterangan/Catatan tambahan (opsional)...',
                     hintStyle: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
@@ -409,7 +409,7 @@ class _QuickAddModalState extends ConsumerState<QuickAddModal> {
                   ),
                   child: Text(
                     'Simpan ${_type == 'pemasukan' ? 'Pemasukan' : 'Pengeluaran'}',
-                    style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 14),
+                    style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                 ),
               ],

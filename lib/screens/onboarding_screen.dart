@@ -86,7 +86,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       const SizedBox(width: 8),
                       Text(
                         'MaoneArt Keuangan',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.inter(
                           fontWeight: FontWeight.w800,
                           fontSize: 14,
                           color: AppTheme.textDark,
@@ -103,7 +103,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                       child: Text(
                         'Lewati',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.inter(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
                         ),
@@ -167,7 +167,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       children: [
                         Text(
                           _currentPage == _totalPages - 1 ? 'Mulai Sekarang' : 'Lanjut',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.inter(
                             fontWeight: FontWeight.bold,
                             fontSize: 13.5,
                           ),
@@ -225,7 +225,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             child: Text(
               'FITUR CERDAS GEMINI AI',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.inter(
                 color: const Color(0xFF7C3AED),
                 fontWeight: FontWeight.w800,
                 fontSize: 11,
@@ -237,7 +237,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Text(
             'Curhat Keuangan\n& Catat Otomatis',
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.inter(
               fontSize: 22,
               fontWeight: FontWeight.w900,
               color: AppTheme.textDark,
@@ -248,7 +248,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Text(
             'Cukup ceritakan pengeluaran, pemasukan, hutang, atau tabungan Anda secara santai. AI akan otomatis merangkum dan mencatatkannya dalam 1 klik!',
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.inter(
               fontSize: 13,
               color: AppTheme.textMuted,
               height: 1.5,
@@ -268,7 +268,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     const SizedBox(width: 6),
                     Text(
                       'Contoh Curhat Anda:',
-                      style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 11.5, color: AppTheme.textDark),
+                      style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 11.5, color: AppTheme.textDark),
                     ),
                   ],
                 ),
@@ -281,7 +281,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   child: Text(
                     '💬 "Tadi makan siang nasi padang 25rb, beli bensin 30rb, terus dapet transferan sampingan 500rb"',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: const Color(0xFF334155), fontStyle: FontStyle.italic),
+                    style: GoogleFonts.inter(fontSize: 11.5, color: const Color(0xFF334155), fontStyle: FontStyle.italic),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -291,7 +291,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     const SizedBox(width: 6),
                     Text(
                       'AI langsung mendeteksi & siap disimpan ke SQLite!',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 10.5, color: AppTheme.greenMain, fontWeight: FontWeight.w600),
+                      style: GoogleFonts.inter(fontSize: 10.5, color: AppTheme.greenMain, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -339,7 +339,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             child: Text(
               'MANAJEMEN KEUANGAN LENGKAP',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.inter(
                 color: AppTheme.bluePrimary,
                 fontWeight: FontWeight.w800,
                 fontSize: 11,
@@ -351,7 +351,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Text(
             'Kelola Arus Kas, Hutang\n& Tabungan Impian',
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.inter(
               fontSize: 22,
               fontWeight: FontWeight.w900,
               color: AppTheme.textDark,
@@ -362,7 +362,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Text(
             'Catat pemasukan dan pengeluaran dengan 40+ ikon kategori lengkap, kelola hutang piutang dengan riwayat cicilan, serta wujudkan target tabungan impian Anda.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.inter(
               fontSize: 13,
               color: AppTheme.textMuted,
               height: 1.5,
@@ -427,7 +427,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             child: Text(
               'KEAMANAN & PRIVASI 100%',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.inter(
                 color: AppTheme.greenMain,
                 fontWeight: FontWeight.w800,
                 fontSize: 11,
@@ -439,7 +439,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Text(
             '100% Offline, Cepat\n& Privasi Terjaga',
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.inter(
               fontSize: 22,
               fontWeight: FontWeight.w900,
               color: AppTheme.textDark,
@@ -450,7 +450,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Text(
             'Semua data keuangan Anda tersimpan secara eksklusif di memori internal ponsel Anda menggunakan database SQLite lokal tanpa server pihak ketiga.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.inter(
               fontSize: 13,
               color: AppTheme.textMuted,
               height: 1.5,
@@ -509,7 +509,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           const SizedBox(height: 20),
           Text(
             'MaoneArt Keuangan',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.inter(
               fontWeight: FontWeight.w900,
               fontSize: 22,
               color: AppTheme.textDark,
@@ -524,7 +524,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             child: Text(
               'Versi 1.0.5 (Official Release)',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.inter(
                 color: AppTheme.bluePrimary,
                 fontWeight: FontWeight.bold,
                 fontSize: 11.5,
@@ -553,7 +553,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Text(
             'Siap mengelola keuangan Anda lebih cerdas & rapi?',
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.inter(
               color: AppTheme.textMuted,
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -593,7 +593,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.inter(
               fontWeight: FontWeight.bold,
               fontSize: 11,
               color: AppTheme.textDark,
@@ -620,7 +620,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         Expanded(
           child: Text(
             text,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.inter(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppTheme.textDark,
@@ -637,11 +637,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       children: [
         Text(
           label,
-          style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 12, fontWeight: FontWeight.w600),
+          style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12, fontWeight: FontWeight.w600),
         ),
         Text(
           value,
-          style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 12, fontWeight: FontWeight.bold),
+          style: GoogleFonts.inter(color: AppTheme.textDark, fontSize: 12, fontWeight: FontWeight.bold),
         ),
       ],
     );

@@ -771,7 +771,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
               ),
               child: Text(
                 msg.text,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.inter(
                   color: isUser ? Colors.white : AppTheme.textDark,
                   fontSize: 13.5,
                   height: 1.45,
@@ -794,7 +794,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                           const SizedBox(width: 6),
                           Text(
                             '${msg.detectedTransactions.length} CATATAN TERDETEKSI',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.inter(
                               color: const Color(0xFFD97706),
                               fontWeight: FontWeight.w800,
                               fontSize: 11,
@@ -840,7 +840,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                                 : (msg.detectedTransactions.every((t) => t.isSaved)
                                     ? 'Semua Catatan Telah Disimpan ✅'
                                     : 'Simpan ke Catatan Keuangan'),
-                            style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 12),
+                            style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 12),
                           ),
                         ),
                       ),
@@ -957,7 +957,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                       ),
                       child: Text(
                         badgeLabel,
-                        style: GoogleFonts.plusJakartaSans(color: iconColor, fontSize: 9, fontWeight: FontWeight.bold),
+                        style: GoogleFonts.inter(color: iconColor, fontSize: 9, fontWeight: FontWeight.bold),
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -974,7 +974,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                           const SizedBox(width: 2.5),
                           Text(
                             AppDateFormatter.formatShort(tx.date),
-                            style: GoogleFonts.plusJakartaSans(color: const Color(0xFF475569), fontSize: 8.5, fontWeight: FontWeight.w600),
+                            style: GoogleFonts.inter(color: const Color(0xFF475569), fontSize: 8.5, fontWeight: FontWeight.w600),
                           ),
                         ],
                       ),
@@ -984,7 +984,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                       child: Text(
                         mainTitle,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 11.5, color: AppTheme.textDark),
+                        style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 11.5, color: AppTheme.textDark),
                       ),
                     ),
                   ],
@@ -993,14 +993,14 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                 Text(
                   subTitle,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 10),
+                  style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 10),
                 ),
               ],
             ),
           ),
           Text(
             '$amountPrefix${CurrencyFormatter.formatRupiah(displayAmount)}',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.inter(
               color: iconColor,
               fontWeight: FontWeight.w800,
               fontSize: 12,

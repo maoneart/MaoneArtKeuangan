@@ -35,7 +35,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       SnackBar(
         content: Text(
           res['message']?.toString() ?? (ok ? 'Sinkronisasi berhasil' : 'Gagal sinkronisasi'),
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, fontSize: 12),
+          style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 12),
         ),
         backgroundColor: ok ? const Color(0xFF059669) : const Color(0xFFE11D48),
         behavior: SnackBarBehavior.floating,
@@ -442,7 +442,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   children: [
                     Text(
                       'App Features',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.inter(
                         color: const Color(0xFF101B3A),
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -461,7 +461,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           children: [
                             Text(
                               'Lihat Semua',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.inter(
                                 color: const Color(0xFF0066FF),
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
@@ -586,7 +586,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   children: [
                     Text(
                       'Transaksi Terakhir',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.inter(
                         color: const Color(0xFF101B3A),
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -603,7 +603,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           children: [
                             Text(
                               'Lihat Semua',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.inter(
                                 color: const Color(0xFF0066FF),
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
@@ -651,7 +651,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             const SizedBox(height: 12),
                             Text(
                               'Belum ada transaksi',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.inter(
                                 color: const Color(0xFF101B3A),
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
@@ -661,7 +661,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             Text(
                               'Transaksi yang kamu lakukan akan muncul di sini.',
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.inter(
                                 color: const Color(0xFF64748B),
                                 fontSize: 12,
                               ),
@@ -711,7 +711,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const SizedBox(width: 4),
           Text(
             text,
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.inter(
               color: Colors.white,
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
@@ -773,7 +773,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.inter(
                 color: const Color(0xFF101B3A),
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
@@ -826,7 +826,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       : (tx.category?.name ?? (tx.isIncome ? 'Pemasukan' : 'Pengeluaran')),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.inter(
                     color: const Color(0xFF101B3A),
                     fontWeight: FontWeight.w700,
                     fontSize: 13.5,
@@ -835,7 +835,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const SizedBox(height: 2),
                 Text(
                   '${tx.formattedShortDate} • ${tx.category?.name ?? "Umum"}',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.inter(
                     color: const Color(0xFF64748B),
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
@@ -847,7 +847,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const SizedBox(width: 8),
           Text(
             '${tx.isIncome ? '+' : '-'} ${tx.formattedAmount}',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.inter(
               color: tx.isIncome ? const Color(0xFF10B981) : const Color(0xFFE11D48),
               fontWeight: FontWeight.w800,
               fontSize: 13.5,

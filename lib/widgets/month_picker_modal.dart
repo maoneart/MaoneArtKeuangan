@@ -130,7 +130,7 @@ class _MonthPickerModalState extends State<MonthPickerModal> {
                             const SizedBox(width: 10),
                             Text(
                               'Pilih Periode',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.inter(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16,
                                 color: AppTheme.textDark,
@@ -164,7 +164,7 @@ class _MonthPickerModalState extends State<MonthPickerModal> {
                                     padding: const EdgeInsets.symmetric(horizontal: 4),
                                     child: Text(
                                       '$_selectedYear',
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: GoogleFonts.inter(
                                         fontWeight: FontWeight.w800,
                                         fontSize: 14,
                                         color: AppTheme.bluePrimary,
@@ -266,7 +266,7 @@ class _MonthPickerModalState extends State<MonthPickerModal> {
                               ),
                               child: Text(
                                 m['short']!,
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.inter(
                                   color: isSelected
                                       ? Colors.white
                                       : (isThisMonth ? const Color(0xFF1D4ED8) : const Color(0xFF334155)),
@@ -302,7 +302,7 @@ class _MonthPickerModalState extends State<MonthPickerModal> {
                             icon: const Icon(Icons.today_rounded, size: 16),
                             label: Text(
                               'Bulan Ini',
-                              style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 12.5),
+                              style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 12.5),
                             ),
                           ),
                         ),
@@ -324,7 +324,7 @@ class _MonthPickerModalState extends State<MonthPickerModal> {
                             icon: const Icon(Icons.all_inclusive_rounded, size: 16),
                             label: Text(
                               'Semua',
-                              style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 12.5),
+                              style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 12.5),
                             ),
                           ),
                         ),

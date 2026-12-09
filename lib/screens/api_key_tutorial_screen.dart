@@ -48,7 +48,7 @@ class ApiKeyTutorialScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           'Cara Membuat API Key',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 17, color: AppTheme.textDark),
+          style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 17, color: AppTheme.textDark),
         ),
       ),
       body: SafeArea(
@@ -90,7 +90,7 @@ class ApiKeyTutorialScreen extends StatelessWidget {
                     Text(
                       'Tutorial Google Gemini API Key',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.inter(
                         color: Colors.white,
                         fontWeight: FontWeight.w900,
                         fontSize: 18,
@@ -100,7 +100,7 @@ class ApiKeyTutorialScreen extends StatelessWidget {
                     Text(
                       'Dapatkan Kunci API resmi 100% GRATIS dari Google dalam 1 menit tanpa perlu kartu kredit.',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.inter(
                         color: Colors.white.withValues(alpha: 0.9),
                         fontSize: 12,
                         height: 1.45,
@@ -119,7 +119,7 @@ class ApiKeyTutorialScreen extends StatelessWidget {
                       icon: const Icon(Icons.open_in_new_rounded, size: 16),
                       label: Text(
                         'Buka Google AI Studio',
-                        style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 12.5),
+                        style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 12.5),
                       ),
                     ),
                   ],
@@ -130,7 +130,7 @@ class ApiKeyTutorialScreen extends StatelessWidget {
               // ==================== STEP BY STEP ====================
               Text(
                 '5 LANGKAH MUDAH MENDAPATKAN KUNCI',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.inter(
                   color: AppTheme.textMuted,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -198,7 +198,7 @@ class ApiKeyTutorialScreen extends StatelessWidget {
               // ==================== FAQ CARD ====================
               Text(
                 'PERTANYAAN UMUM (FAQ)',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.inter(
                   color: AppTheme.textMuted,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -260,7 +260,7 @@ class ApiKeyTutorialScreen extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               '$stepNumber',
-              style: GoogleFonts.plusJakartaSans(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+              style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
             ),
           ),
           const SizedBox(width: 12),
@@ -275,7 +275,7 @@ class ApiKeyTutorialScreen extends StatelessWidget {
                     Expanded(
                       child: Text(
                         title,
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.inter(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                           color: AppTheme.textDark,
@@ -287,7 +287,7 @@ class ApiKeyTutorialScreen extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   description,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.inter(
                     color: AppTheme.textMuted,
                     fontSize: 11.5,
                     height: 1.45,
@@ -316,7 +316,7 @@ class ApiKeyTutorialScreen extends StatelessWidget {
             Expanded(
               child: Text(
                 question,
-                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 12.5, color: AppTheme.textDark),
+                style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 12.5, color: AppTheme.textDark),
               ),
             ),
           ],
@@ -324,7 +324,7 @@ class ApiKeyTutorialScreen extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           answer,
-          style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11.5, height: 1.4),
+          style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11.5, height: 1.4),
         ),
       ],
     );

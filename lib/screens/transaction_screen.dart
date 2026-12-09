@@ -201,7 +201,7 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                   TextField(
                     controller: _searchController,
                     onChanged: (val) => ref.read(transactionSearchQueryProvider.notifier).state = val,
-                    style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 14),
+                    style: GoogleFonts.inter(color: AppTheme.textDark, fontSize: 14),
                     decoration: InputDecoration(
                       hintText: 'Cari transaksi atau kategori...',
                       hintStyle: const TextStyle(color: AppTheme.textMuted, fontSize: 13),
@@ -251,7 +251,7 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                         children: [
                           const Icon(Icons.receipt_long_outlined, color: AppTheme.textLight, size: 56),
                           const SizedBox(height: 12),
-                          Text('Tidak ada transaksi ditemukan', style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 14)),
+                          Text('Tidak ada transaksi ditemukan', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 14)),
                         ],
                       ),
                     );
@@ -324,7 +324,7 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                                       tx.note != null && tx.note!.isNotEmpty ? tx.note! : (tx.category?.name ?? (tx.isIncome ? 'Pemasukan' : 'Pengeluaran')),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: GoogleFonts.inter(
                                         color: AppTheme.textDark,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 14,
@@ -333,14 +333,14 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                                     const SizedBox(height: 2),
                                     Text(
                                       '${tx.formattedFullDate} • ${tx.category?.name ?? "Umum"}',
-                                      style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11),
+                                      style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11),
                                     ),
                                   ],
                                 ),
                               ),
                               Text(
                                 '${tx.isIncome ? '+' : '-'} ${tx.formattedAmount}',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.inter(
                                   color: tx.isIncome ? AppTheme.greenMain : AppTheme.redMain,
                                   fontWeight: FontWeight.w900,
                                   fontSize: 14,
@@ -378,7 +378,7 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
         ),
         child: Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.inter(
             color: isSelected ? color : AppTheme.textMuted,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
             fontSize: 12,

@@ -52,17 +52,17 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
                     children: [
                       Text(
                         'Riwayat Setoran Tabungan',
-                        style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 16),
+                        style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 16),
                       ),
                       Text(
                         '${saving.deposits.length} Kali',
-                        style: GoogleFonts.plusJakartaSans(color: AppTheme.bluePrimary, fontWeight: FontWeight.bold, fontSize: 13),
+                        style: GoogleFonts.inter(color: AppTheme.bluePrimary, fontWeight: FontWeight.bold, fontSize: 13),
                       ),
                     ],
                   ),
                   Text(
                     '${saving.name} • Target: ${saving.formattedTarget}',
-                    style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 12),
+                    style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12),
                   ),
                   const SizedBox(height: 16),
 
@@ -70,7 +70,7 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
                     Container(
                       padding: const EdgeInsets.all(24),
                       alignment: Alignment.center,
-                      child: Text('Belum ada riwayat setoran.', style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 13)),
+                      child: Text('Belum ada riwayat setoran.', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 13)),
                     )
                   else
                     ...saving.deposits.map((d) => Container(
@@ -87,14 +87,14 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(d.formattedDate, style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 13)),
+                              Text(d.formattedDate, style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 13)),
                               if (d.note != null && d.note!.isNotEmpty)
-                                Text(d.note!, style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11)),
+                                Text(d.note!, style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11)),
                             ],
                           ),
                           Text(
                             d.formattedAmount,
-                            style: GoogleFonts.plusJakartaSans(color: AppTheme.greenMain, fontWeight: FontWeight.w900, fontSize: 14),
+                            style: GoogleFonts.inter(color: AppTheme.greenMain, fontWeight: FontWeight.w900, fontSize: 14),
                           ),
                         ],
                       ),
@@ -129,7 +129,7 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
       appBar: AppBar(
         title: Text(
           'Savings & Target Goals',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 18, color: AppTheme.textDark),
+          style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 18, color: AppTheme.textDark),
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -137,7 +137,7 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
         backgroundColor: AppTheme.bluePrimary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded, size: 20),
-        label: Text('Buat Target Impian', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 13)),
+        label: Text('Buat Target Impian', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 13)),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -147,7 +147,7 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
             children: [
               Text(
                 'Rencanakan target impian & tabung secara berkala',
-                style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 12),
+                style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12),
               ),
               const SizedBox(height: 14),
 
@@ -185,7 +185,7 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
                                   height: 26,
                                   child: Text(
                                     'TOTAL TERKUMPUL',
-                                    style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 10, fontWeight: FontWeight.w800),
+                                    style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 10, fontWeight: FontWeight.w800),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -194,13 +194,13 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
                                   alignment: Alignment.centerLeft,
                                   child: Text(
                                     CurrencyFormatter.formatRupiah(totalTerkumpul),
-                                    style: GoogleFonts.plusJakartaSans(color: AppTheme.greenMain, fontWeight: FontWeight.w900, fontSize: 16),
+                                    style: GoogleFonts.inter(color: AppTheme.greenMain, fontWeight: FontWeight.w900, fontSize: 16),
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   'Dana Terkumpul',
-                                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 10),
+                                  style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 10),
                                 ),
                               ],
                             ),
@@ -232,7 +232,7 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
                                   height: 26,
                                   child: Text(
                                     'TARGET AKTIF',
-                                    style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 10, fontWeight: FontWeight.w800),
+                                    style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 10, fontWeight: FontWeight.w800),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -241,13 +241,13 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
                                   alignment: Alignment.centerLeft,
                                   child: Text(
                                     CurrencyFormatter.formatRupiah(totalTargetAktif),
-                                    style: GoogleFonts.plusJakartaSans(color: AppTheme.bluePrimary, fontWeight: FontWeight.w900, fontSize: 16),
+                                    style: GoogleFonts.inter(color: AppTheme.bluePrimary, fontWeight: FontWeight.w900, fontSize: 16),
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   'Impian Berlangsung',
-                                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 10),
+                                  style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 10),
                                 ),
                               ],
                             ),
@@ -280,13 +280,13 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
                 children: [
                   Text(
                     'TARGET TABUNGAN IMPIAN',
-                    style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.1),
+                    style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.1),
                   ),
                   InkWell(
                     onTap: () => AddSavingModal.show(context),
                     child: Text(
                       '+ Buat Target Baru',
-                      style: GoogleFonts.plusJakartaSans(color: AppTheme.bluePrimary, fontSize: 12, fontWeight: FontWeight.bold),
+                      style: GoogleFonts.inter(color: AppTheme.bluePrimary, fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -318,7 +318,7 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
                           const SizedBox(height: 12),
                           Text(
                             'Belum ada target tabungan impian.',
-                            style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 13),
+                            style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 13),
                           ),
                         ],
                       ),
@@ -360,7 +360,7 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
         ),
         child: Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.inter(
             color: isSelected ? Colors.white : AppTheme.textMuted,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
             fontSize: 12,
@@ -391,7 +391,7 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
                 ),
                 child: Text(
                   isAchieved ? 'TERCAPAI 🎉' : 'Berlangsung',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.inter(
                     color: isAchieved ? const Color(0xFF047857) : AppTheme.bluePrimary,
                     fontWeight: FontWeight.bold,
                     fontSize: 11,
@@ -404,13 +404,13 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
 
           Text(
             saving.name,
-            style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.w800, fontSize: 15),
+            style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.w800, fontSize: 15),
           ),
           const SizedBox(height: 2),
 
           Text(
             'Target Selesai: ${saving.formattedDueDate}',
-            style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11),
+            style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11),
           ),
           const SizedBox(height: 12),
 
@@ -422,11 +422,11 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
             children: [
               Text(
                 saving.formattedCollected,
-                style: GoogleFonts.plusJakartaSans(color: AppTheme.greenMain, fontWeight: FontWeight.w900, fontSize: 16),
+                style: GoogleFonts.inter(color: AppTheme.greenMain, fontWeight: FontWeight.w900, fontSize: 16),
               ),
               Text(
                 'Target: ${saving.formattedTarget}',
-                style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 12, fontWeight: FontWeight.w600),
+                style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 12, fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -449,7 +449,7 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
             alignment: Alignment.centerRight,
             child: Text(
               'Terkumpul $progressInt%',
-              style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.w600),
+              style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.w600),
             ),
           ),
 
@@ -466,7 +466,7 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
               ),
               child: Text(
                 saving.note!,
-                style: GoogleFonts.plusJakartaSans(color: AppTheme.textBody, fontSize: 11),
+                style: GoogleFonts.inter(color: AppTheme.textBody, fontSize: 11),
               ),
             ),
           ],
@@ -492,7 +492,7 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
                     icon: const Icon(Icons.add_circle_rounded, size: 15, color: Colors.white),
                     label: Text(
                       'Setor Tabungan',
-                      style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.white),
+                      style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.white),
                     ),
                   ),
                 ),
@@ -510,7 +510,7 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
                   icon: const Icon(Icons.history_rounded, size: 15, color: Color(0xFF059669)),
                   label: Text(
                     'Log (${saving.deposits.length})',
-                    style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 12),
+                    style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 12),
                   ),
                 ),
               ),
@@ -542,12 +542,12 @@ class _SavingsScreenState extends ConsumerState<SavingsScreen> {
                         ),
                         content: Text(
                           'Yakin ingin menghapus target tabungan "${saving.name}"?',
-                          style: GoogleFonts.plusJakartaSans(fontSize: 13),
+                          style: GoogleFonts.inter(fontSize: 13),
                         ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(c, false),
-                            child: Text('Batal', style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontWeight: FontWeight.bold)),
+                            child: Text('Batal', style: GoogleFonts.inter(color: AppTheme.textMuted, fontWeight: FontWeight.bold)),
                           ),
                           ElevatedButton(
                             onPressed: () => Navigator.pop(c, true),

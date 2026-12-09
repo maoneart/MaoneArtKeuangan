@@ -250,7 +250,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.inter(
                   fontSize: 10,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   color: isSelected ? const Color(0xFF0066FF) : const Color(0xFF64748B),
@@ -354,7 +354,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.inter(
                     color: isSelected ? Colors.white : const Color(0xFF94A3B8),
                     fontSize: 10.5,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,

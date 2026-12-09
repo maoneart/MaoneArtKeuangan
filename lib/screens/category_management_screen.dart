@@ -77,7 +77,7 @@ class CategoryManagementScreen extends ConsumerWidget {
                       const SizedBox(height: 16),
                       Text(
                         'TAMBAH KATEGORI BARU',
-                        style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 16),
+                        style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 16),
                       ),
                       const SizedBox(height: 16),
 
@@ -96,7 +96,7 @@ class CategoryManagementScreen extends ConsumerWidget {
                                 alignment: Alignment.center,
                                 child: Text(
                                   'Pengeluaran (-)',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.inter(
                                     color: selectedType == 'pengeluaran' ? Colors.white : AppTheme.textMuted,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 12,
@@ -118,7 +118,7 @@ class CategoryManagementScreen extends ConsumerWidget {
                                 alignment: Alignment.center,
                                 child: Text(
                                   'Pemasukan (+)',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.inter(
                                     color: selectedType == 'pemasukan' ? Colors.white : AppTheme.textMuted,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 12,
@@ -135,7 +135,7 @@ class CategoryManagementScreen extends ConsumerWidget {
                       TextField(
                         controller: nameController,
                         autofocus: true,
-                        style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 14),
+                        style: GoogleFonts.inter(color: AppTheme.textDark, fontSize: 14),
                         decoration: InputDecoration(
                           hintText: 'Nama kategori baru...',
                           hintStyle: const TextStyle(color: AppTheme.textMuted, fontSize: 13),
@@ -149,7 +149,7 @@ class CategoryManagementScreen extends ConsumerWidget {
                       const SizedBox(height: 14),
 
                       // Pilih Warna
-                      Text('PILIH WARNA', style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
+                      Text('PILIH WARNA', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
@@ -175,7 +175,7 @@ class CategoryManagementScreen extends ConsumerWidget {
                       const SizedBox(height: 14),
 
                       // Pilih Ikon
-                      Text('PILIH IKON', style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
+                      Text('PILIH IKON', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
@@ -225,7 +225,7 @@ class CategoryManagementScreen extends ConsumerWidget {
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
-                        child: Text('Simpan Kategori', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 14)),
+                        child: Text('Simpan Kategori', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14)),
                       ),
                     ],
                   ),
@@ -245,14 +245,14 @@ class CategoryManagementScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppTheme.bgApp,
       appBar: AppBar(
-        title: Text('Kelola Kategori', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 18, color: AppTheme.textDark)),
+        title: Text('Kelola Kategori', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 18, color: AppTheme.textDark)),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddCategoryDialog(context, ref),
         backgroundColor: AppTheme.bluePrimary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded, size: 20),
-        label: Text('Tambah Kategori', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 13)),
+        label: Text('Tambah Kategori', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 13)),
       ),
       body: SafeArea(
         child: categoriesAsync.when(
@@ -286,10 +286,10 @@ class CategoryManagementScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(cat.name, style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 14)),
+                            Text(cat.name, style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 14)),
                             Text(
                               cat.isIncome ? 'Kategori Pemasukan (+)' : 'Kategori Pengeluaran (-)',
-                              style: GoogleFonts.plusJakartaSans(color: cat.isIncome ? AppTheme.greenMain : AppTheme.redMain, fontSize: 11),
+                              style: GoogleFonts.inter(color: cat.isIncome ? AppTheme.greenMain : AppTheme.redMain, fontSize: 11),
                             ),
                           ],
                         ),
@@ -338,13 +338,13 @@ class CategoryManagementScreen extends ConsumerWidget {
                                         const SizedBox(width: 10),
                                         Text(
                                           'Hapus Kategori',
-                                          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800, fontSize: 16),
+                                          style: GoogleFonts.inter(fontWeight: FontWeight.w800, fontSize: 16),
                                         ),
                                       ],
                                     ),
                                     content: Text(
                                       'Apakah Anda yakin ingin menghapus kategori "${cat.name}"?',
-                                      style: GoogleFonts.plusJakartaSans(fontSize: 13, color: const Color(0xFF475569)),
+                                      style: GoogleFonts.inter(fontSize: 13, color: const Color(0xFF475569)),
                                     ),
                                     actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                                     actions: [
@@ -359,7 +359,7 @@ class CategoryManagementScreen extends ConsumerWidget {
                                                 padding: const EdgeInsets.symmetric(vertical: 12),
                                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                               ),
-                                              child: Text('Batal', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700)),
+                                              child: Text('Batal', style: GoogleFonts.inter(fontWeight: FontWeight.w700)),
                                             ),
                                           ),
                                           const SizedBox(width: 10),
@@ -373,7 +373,7 @@ class CategoryManagementScreen extends ConsumerWidget {
                                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                                 elevation: 0,
                                               ),
-                                              child: Text('Hapus', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700)),
+                                              child: Text('Hapus', style: GoogleFonts.inter(fontWeight: FontWeight.w700)),
                                             ),
                                           ),
                                         ],

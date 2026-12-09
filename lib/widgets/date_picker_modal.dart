@@ -189,7 +189,7 @@ class _DatePickerModalState extends State<DatePickerModal> {
                 _mode == _PickerMode.year
                     ? 'Pilih Tahun'
                     : (_mode == _PickerMode.month ? 'Pilih Bulan' : 'Pilih Tanggal'),
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.inter(
                   fontWeight: FontWeight.w800,
                   fontSize: 16,
                   color: AppTheme.textDark,
@@ -209,7 +209,7 @@ class _DatePickerModalState extends State<DatePickerModal> {
                     icon: const Icon(Icons.calendar_month_rounded, size: 15),
                     label: Text(
                       'Kalender',
-                      style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 12),
+                      style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 12),
                     ),
                     style: TextButton.styleFrom(
                       foregroundColor: AppTheme.bluePrimary,
@@ -289,7 +289,7 @@ class _DatePickerModalState extends State<DatePickerModal> {
                         children: [
                           Text(
                             _getMonthName(_viewMonth),
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.inter(
                               fontWeight: FontWeight.w800,
                               fontSize: 13,
                               color: AppTheme.bluePrimary,
@@ -318,7 +318,7 @@ class _DatePickerModalState extends State<DatePickerModal> {
                         children: [
                           Text(
                             '$_viewYear',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.inter(
                               fontWeight: FontWeight.w800,
                               fontSize: 13,
                               color: AppTheme.bluePrimary,
@@ -354,7 +354,7 @@ class _DatePickerModalState extends State<DatePickerModal> {
                 child: Center(
                   child: Text(
                     day,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.inter(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                       color: isWeekend ? const Color(0xFFEF4444) : const Color(0xFF94A3B8),
@@ -435,7 +435,7 @@ class _DatePickerModalState extends State<DatePickerModal> {
                     ),
                     child: Text(
                       '$day',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.inter(
                         color: isDisabled
                             ? const Color(0xFFCBD5E1)
                             : (isSelected
@@ -484,7 +484,7 @@ class _DatePickerModalState extends State<DatePickerModal> {
                 ),
                 Text(
                   'Tahun $_viewYear',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.inter(
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
                     color: AppTheme.bluePrimary,
@@ -561,7 +561,7 @@ class _DatePickerModalState extends State<DatePickerModal> {
                     ),
                     child: Text(
                       m['short'],
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.inter(
                         color: isSelected
                             ? Colors.white
                             : (isThisMonth ? const Color(0xFF1D4ED8) : const Color(0xFF334155)),
@@ -594,7 +594,7 @@ class _DatePickerModalState extends State<DatePickerModal> {
             padding: const EdgeInsets.only(bottom: 10),
             child: Text(
               'Pilih Tahun ($startYear - $endYear)',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.inter(
                 fontWeight: FontWeight.w700,
                 fontSize: 13,
                 color: AppTheme.textMuted,
@@ -660,7 +660,7 @@ class _DatePickerModalState extends State<DatePickerModal> {
                       ),
                       child: Text(
                         '$year',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.inter(
                           color: isSelected
                               ? Colors.white
                               : (isThisYear ? const Color(0xFF1D4ED8) : const Color(0xFF334155)),
@@ -703,7 +703,7 @@ class _DatePickerModalState extends State<DatePickerModal> {
               icon: const Icon(Icons.today_rounded, size: 16),
               label: Text(
                 'Hari Ini',
-                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 12.5),
+                style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 12.5),
               ),
             ),
           ),
@@ -724,7 +724,7 @@ class _DatePickerModalState extends State<DatePickerModal> {
               icon: const Icon(Icons.history_rounded, size: 16),
               label: Text(
                 'Kemarin',
-                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 12.5),
+                style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 12.5),
               ),
             ),
           ),

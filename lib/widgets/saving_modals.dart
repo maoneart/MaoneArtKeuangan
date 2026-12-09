@@ -143,7 +143,7 @@ class _AddSavingModalState extends ConsumerState<AddSavingModal> {
                 const SizedBox(height: 16),
                 Text(
                   'BUAT TARGET TABUNGAN IMPIAN',
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 16),
+                  style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 const SizedBox(height: 12),
 
@@ -171,7 +171,7 @@ class _AddSavingModalState extends ConsumerState<AddSavingModal> {
                           children: [
                             Text(
                               'Saldo Kas Anda: ${CurrencyFormatter.formatRupiah(currentBalance)}',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.inter(
                                 color: currentBalance > 0 ? AppTheme.textDark : AppTheme.redMain,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
@@ -179,7 +179,7 @@ class _AddSavingModalState extends ConsumerState<AddSavingModal> {
                             ),
                             Text(
                               'Pengisian Saldo Awal akan otomatis memotong Saldo Kas Anda',
-                              style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 10),
+                              style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 10),
                             ),
                           ],
                         ),
@@ -190,12 +190,12 @@ class _AddSavingModalState extends ConsumerState<AddSavingModal> {
                 const SizedBox(height: 14),
 
                 // Nama Tabungan
-                Text('NAMA TARGET IMPIAN', style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
+                Text('NAMA TARGET IMPIAN', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 6),
                 TextField(
                   controller: _nameController,
                   autofocus: true,
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 14),
+                  style: GoogleFonts.inter(color: AppTheme.textDark, fontSize: 14),
                   decoration: InputDecoration(
                     hintText: 'Contoh: Beli Laptop Baru, Liburan ke Bali...',
                     hintStyle: const TextStyle(color: AppTheme.textMuted, fontSize: 13),
@@ -209,7 +209,7 @@ class _AddSavingModalState extends ConsumerState<AddSavingModal> {
                 const SizedBox(height: 14),
 
                 // Symmetrical Target Nominal Box with "Rp"
-                Text('TARGET JUMLAH DANA (RP)', style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
+                Text('TARGET JUMLAH DANA (RP)', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -222,7 +222,7 @@ class _AddSavingModalState extends ConsumerState<AddSavingModal> {
                     children: [
                       Text(
                         'Rp',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.inter(
                           color: AppTheme.textDark,
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
@@ -234,7 +234,7 @@ class _AddSavingModalState extends ConsumerState<AddSavingModal> {
                           controller: _targetController,
                           keyboardType: TextInputType.number,
                           inputFormatters: [ThousandsSeparatorInputFormatter()],
-                          style: GoogleFonts.plusJakartaSans(color: AppTheme.bluePrimary, fontSize: 24, fontWeight: FontWeight.w900),
+                          style: GoogleFonts.inter(color: AppTheme.bluePrimary, fontSize: 24, fontWeight: FontWeight.w900),
                           decoration: const InputDecoration(
                             border: InputBorder.none,
                             hintText: '0',
@@ -256,7 +256,7 @@ class _AddSavingModalState extends ConsumerState<AddSavingModal> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('SALDO AWAL (RP)', style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
+                          Text('SALDO AWAL (RP)', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
                           const SizedBox(height: 6),
                           Container(
                             height: 48,
@@ -268,14 +268,14 @@ class _AddSavingModalState extends ConsumerState<AddSavingModal> {
                             ),
                             child: Row(
                               children: [
-                                Text('Rp', style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 14)),
+                                Text('Rp', style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 14)),
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: TextField(
                                     controller: _initialDepositController,
                                     keyboardType: TextInputType.number,
                                     inputFormatters: [ThousandsSeparatorInputFormatter()],
-                                    style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 14, fontWeight: FontWeight.bold),
+                                    style: GoogleFonts.inter(color: AppTheme.textDark, fontSize: 14, fontWeight: FontWeight.bold),
                                     decoration: const InputDecoration(
                                       border: InputBorder.none,
                                       hintText: '0',
@@ -296,7 +296,7 @@ class _AddSavingModalState extends ConsumerState<AddSavingModal> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('TARGET TANGGAL', style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
+                          Text('TARGET TANGGAL', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
                           const SizedBox(height: 6),
                           InkWell(
                             onTap: () async {
@@ -319,7 +319,7 @@ class _AddSavingModalState extends ConsumerState<AddSavingModal> {
                               alignment: Alignment.centerLeft,
                               child: Text(
                                 _dueDate != null ? AppDateFormatter.formatShort(_dueDate!) : 'Pilih Tanggal',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.inter(
                                   color: _dueDate != null ? AppTheme.bluePrimary : AppTheme.textMuted,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
@@ -337,7 +337,7 @@ class _AddSavingModalState extends ConsumerState<AddSavingModal> {
                 // Catatan
                 TextField(
                   controller: _noteController,
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 13),
+                  style: GoogleFonts.inter(color: AppTheme.textDark, fontSize: 13),
                   decoration: InputDecoration(
                     hintText: 'Keterangan tambahan...',
                     hintStyle: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
@@ -359,7 +359,7 @@ class _AddSavingModalState extends ConsumerState<AddSavingModal> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     elevation: 0,
                   ),
-                  child: Text('Simpan Target Impian', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 14)),
+                  child: Text('Simpan Target Impian', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14)),
                 ),
               ],
             ),
@@ -487,11 +487,11 @@ class _DepositSavingModalState extends ConsumerState<DepositSavingModal> {
                 
                 Text(
                   'SETOR DANA TABUNGAN',
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 16),
+                  style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 Text(
                   '${widget.saving.savingName} • Target: ${widget.saving.formattedTarget}',
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 13),
+                  style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 13),
                 ),
                 const SizedBox(height: 12),
 
@@ -519,7 +519,7 @@ class _DepositSavingModalState extends ConsumerState<DepositSavingModal> {
                           children: [
                             Text(
                               'Saldo Kas Anda: ${CurrencyFormatter.formatRupiah(currentBalance)}',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.inter(
                                 color: currentBalance > 0 ? AppTheme.textDark : AppTheme.redMain,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
@@ -527,7 +527,7 @@ class _DepositSavingModalState extends ConsumerState<DepositSavingModal> {
                             ),
                             Text(
                               'Setoran akan otomatis memotong Saldo Kas Anda',
-                              style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 10),
+                              style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 10),
                             ),
                           ],
                         ),
@@ -538,7 +538,7 @@ class _DepositSavingModalState extends ConsumerState<DepositSavingModal> {
                 const SizedBox(height: 16),
 
                 // Symmetrical Luxury Nominal Box with "Rp"
-                Text('NOMINAL SETORAN (RP)', style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
+                Text('NOMINAL SETORAN (RP)', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -551,7 +551,7 @@ class _DepositSavingModalState extends ConsumerState<DepositSavingModal> {
                     children: [
                       Text(
                         'Rp',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.inter(
                           color: AppTheme.textDark,
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
@@ -564,7 +564,7 @@ class _DepositSavingModalState extends ConsumerState<DepositSavingModal> {
                           keyboardType: TextInputType.number,
                           inputFormatters: [ThousandsSeparatorInputFormatter()],
                           autofocus: true,
-                          style: GoogleFonts.plusJakartaSans(color: AppTheme.bluePrimary, fontSize: 24, fontWeight: FontWeight.bold),
+                          style: GoogleFonts.inter(color: AppTheme.bluePrimary, fontSize: 24, fontWeight: FontWeight.bold),
                           decoration: const InputDecoration(
                             border: InputBorder.none,
                             hintText: '0',
@@ -582,7 +582,7 @@ class _DepositSavingModalState extends ConsumerState<DepositSavingModal> {
                 // Tanggal Setoran Tabungan
                 Text(
                   'TANGGAL SETORAN TABUNGAN',
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
                 InkWell(
@@ -610,7 +610,7 @@ class _DepositSavingModalState extends ConsumerState<DepositSavingModal> {
                         Expanded(
                           child: Text(
                             AppDateFormatter.formatFull(_depositDate),
-                            style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 13),
+                            style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 13),
                           ),
                         ),
                         const Icon(Icons.keyboard_arrow_down_rounded, color: AppTheme.textMuted, size: 20),
@@ -622,7 +622,7 @@ class _DepositSavingModalState extends ConsumerState<DepositSavingModal> {
 
                 TextField(
                   controller: _noteController,
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 13),
+                  style: GoogleFonts.inter(color: AppTheme.textDark, fontSize: 13),
                   decoration: InputDecoration(
                     hintText: 'Keterangan setoran (misal: Sisa gaji, bonus)...',
                     hintStyle: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
@@ -643,7 +643,7 @@ class _DepositSavingModalState extends ConsumerState<DepositSavingModal> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     elevation: 0,
                   ),
-                  child: Text('Konfirmasi Setoran Tabungan', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 14)),
+                  child: Text('Konfirmasi Setoran Tabungan', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14)),
                 ),
               ],
             ),

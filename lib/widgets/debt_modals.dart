@@ -172,7 +172,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                 const SizedBox(height: 16),
                 Text(
                   'TAMBAH CATATAN ${_type.toUpperCase()}',
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 16),
+                  style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 const SizedBox(height: 16),
 
@@ -197,7 +197,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                             alignment: Alignment.center,
                             child: Text(
                               'Hutang Saya (Wajib Bayar)',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.inter(
                                 color: _type == 'hutang' ? Colors.white : AppTheme.textMuted,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
@@ -218,7 +218,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                             alignment: Alignment.center,
                             child: Text(
                               'Piutang (Harus Ditagih)',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.inter(
                                 color: _type == 'piutang' ? Colors.white : AppTheme.textMuted,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
@@ -235,13 +235,13 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                 // Nama Orang / Pihak
                 Text(
                   _type == 'hutang' ? 'PEMBERI PINJAMAN / NAMA PIHAK' : 'NAMA PEMINJAM / PENGHUTANG',
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
                 TextField(
                   controller: _nameController,
                   autofocus: false,
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 15),
+                  style: GoogleFonts.inter(color: AppTheme.textDark, fontSize: 15),
                   decoration: InputDecoration(
                     hintText: 'Contoh: Leasing Honda, Budi, Bank BCA...',
                     hintStyle: const TextStyle(color: AppTheme.textMuted, fontSize: 13),
@@ -257,7 +257,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                 // Kategori Hutang / Pinjaman
                 Text(
                   'KATEGORI PINJAMAN',
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
                 Container(
@@ -271,7 +271,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                     child: DropdownButton<String>(
                       value: _selectedCategory,
                       isExpanded: true,
-                      style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 13, fontWeight: FontWeight.bold),
+                      style: GoogleFonts.inter(color: AppTheme.textDark, fontSize: 13, fontWeight: FontWeight.bold),
                       items: categoriesHutang.map((cat) {
                         return DropdownMenuItem<String>(
                           value: cat,
@@ -289,7 +289,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                 // Total Nominal
                 Text(
                   'TOTAL NOMINAL PINJAMAN',
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
                 Container(
@@ -306,7 +306,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                     children: [
                       Text(
                         'Rp',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.inter(
                           color: AppTheme.textDark,
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
@@ -318,7 +318,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                           controller: _amountController,
                           keyboardType: TextInputType.number,
                           inputFormatters: [ThousandsSeparatorInputFormatter()],
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.inter(
                             color: _type == 'hutang' ? AppTheme.redMain : AppTheme.greenMain,
                             fontSize: 24,
                             fontWeight: FontWeight.w900,
@@ -340,7 +340,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                 // Skema Pembayaran Switcher (Cicilan Rutin Tenor vs Satu Kali Pelunasan)
                 Text(
                   'SKEMA PEMBAYARAN & JATUH TEMPO',
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
                 Container(
@@ -368,7 +368,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                                 const SizedBox(width: 6),
                                 Text(
                                   'Cicilan & Tenor Bulanan',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.inter(
                                     color: _isInstallmentMode ? Colors.white : AppTheme.textMuted,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 11.5,
@@ -396,7 +396,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                                 const SizedBox(width: 6),
                                 Text(
                                   'Batas Tanggal Bebas',
-                                  style: GoogleFonts.plusJakartaSans(
+                                  style: GoogleFonts.inter(
                                     color: !_isInstallmentMode ? Colors.white : AppTheme.textMuted,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 11.5,
@@ -442,7 +442,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                             children: [
                               Text('Tanggal Mulai Pinjam / Akad', style: TextStyle(color: AppTheme.textMuted, fontSize: 10)),
                               const SizedBox(height: 2),
-                              Text(AppDateFormatter.formatFull(_borrowDate), style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 13)),
+                              Text(AppDateFormatter.formatFull(_borrowDate), style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 13)),
                             ],
                           ),
                           const Spacer(),
@@ -463,12 +463,12 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('LAMA TENOR (BULAN)', style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 10.5, fontWeight: FontWeight.bold)),
+                            Text('LAMA TENOR (BULAN)', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 10.5, fontWeight: FontWeight.bold)),
                             const SizedBox(height: 6),
                             TextField(
                               controller: _tenorController,
                               keyboardType: TextInputType.number,
-                              style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 14),
+                              style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 14),
                               decoration: InputDecoration(
                                 suffixText: 'Bulan',
                                 suffixStyle: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
@@ -490,7 +490,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('JATUH TEMPO RUTIN', style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 10.5, fontWeight: FontWeight.bold)),
+                            Text('JATUH TEMPO RUTIN', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 10.5, fontWeight: FontWeight.bold)),
                             const SizedBox(height: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
@@ -503,7 +503,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                                 child: DropdownButton<int>(
                                   value: _dueDay,
                                   isExpanded: true,
-                                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 13, fontWeight: FontWeight.bold),
+                                  style: GoogleFonts.inter(color: AppTheme.textDark, fontSize: 13, fontWeight: FontWeight.bold),
                                   items: List.generate(31, (i) => i + 1).map((d) {
                                     return DropdownMenuItem<int>(
                                       value: d,
@@ -568,7 +568,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                             const SizedBox(width: 6),
                             Text(
                               'KALKULASI SIMULASI CICILAN',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.inter(
                                 color: const Color(0xFF065F46),
                                 fontWeight: FontWeight.w800,
                                 fontSize: 11,
@@ -588,7 +588,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                                   const SizedBox(height: 2),
                                   Text(
                                     CurrencyFormatter.formatRupiah(_calculatedInstallment),
-                                    style: GoogleFonts.plusJakartaSans(color: const Color(0xFF065F46), fontWeight: FontWeight.w900, fontSize: 15),
+                                    style: GoogleFonts.inter(color: const Color(0xFF065F46), fontWeight: FontWeight.w900, fontSize: 15),
                                   ),
                                 ],
                               ),
@@ -603,7 +603,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                                   const SizedBox(height: 2),
                                   Text(
                                     AppDateFormatter.formatMonthYear(_calculatedMaturityDate),
-                                    style: GoogleFonts.plusJakartaSans(color: const Color(0xFF065F46), fontWeight: FontWeight.w900, fontSize: 15),
+                                    style: GoogleFonts.inter(color: const Color(0xFF065F46), fontWeight: FontWeight.w900, fontSize: 15),
                                   ),
                                 ],
                               ),
@@ -613,7 +613,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                         const SizedBox(height: 8),
                         Text(
                           '📅 Jadwal jatuh tempo tagihan: Tiap tanggal $_dueDay setiap bulan sampai lunas.',
-                          style: GoogleFonts.plusJakartaSans(color: const Color(0xFF047857), fontSize: 10.5),
+                          style: GoogleFonts.inter(color: const Color(0xFF047857), fontSize: 10.5),
                         ),
                       ],
                     ),
@@ -640,7 +640,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                               children: [
                                 Text('Tgl Pinjam', style: TextStyle(color: AppTheme.textMuted, fontSize: 10)),
                                 const SizedBox(height: 2),
-                                Text(AppDateFormatter.formatShort(_borrowDate), style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 12)),
+                                Text(AppDateFormatter.formatShort(_borrowDate), style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 12)),
                               ],
                             ),
                           ),
@@ -667,7 +667,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                                 const SizedBox(height: 2),
                                 Text(
                                   _dueDate != null ? AppDateFormatter.formatShort(_dueDate!) : 'Pilih Tenggat',
-                                  style: GoogleFonts.plusJakartaSans(color: _dueDate != null ? AppTheme.bluePrimary : AppTheme.textMuted, fontWeight: FontWeight.bold, fontSize: 12),
+                                  style: GoogleFonts.inter(color: _dueDate != null ? AppTheme.bluePrimary : AppTheme.textMuted, fontWeight: FontWeight.bold, fontSize: 12),
                                 ),
                               ],
                             ),
@@ -682,7 +682,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                 // Catatan
                 TextField(
                   controller: _noteController,
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 13),
+                  style: GoogleFonts.inter(color: AppTheme.textDark, fontSize: 13),
                   decoration: InputDecoration(
                     hintText: 'Keterangan tambahan (misal: Cicilan ke dealer, kontak dll)...',
                     hintStyle: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
@@ -704,7 +704,7 @@ class _AddDebtModalState extends ConsumerState<AddDebtModal> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     elevation: 0,
                   ),
-                  child: Text('Simpan Data ${_type == 'hutang' ? 'Hutang' : 'Piutang'}', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 14)),
+                  child: Text('Simpan Data ${_type == 'hutang' ? 'Hutang' : 'Piutang'}', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14)),
                 ),
               ],
             ),
@@ -843,11 +843,11 @@ class _PayDebtModalState extends ConsumerState<PayDebtModal> {
                 
                 Text(
                   isDebt ? 'BAYAR / CICIL HUTANG SAYA' : 'TERIMA PEMBAYARAN PIUTANG',
-                  style: GoogleFonts.plusJakartaSans(color: isDebt ? AppTheme.redMain : AppTheme.bluePrimary, fontWeight: FontWeight.bold, fontSize: 16),
+                  style: GoogleFonts.inter(color: isDebt ? AppTheme.redMain : AppTheme.bluePrimary, fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 Text(
                   '${widget.debt.debtorName} • Sisa: ${widget.debt.formattedRemaining}',
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 13),
+                  style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 13),
                 ),
                 const SizedBox(height: 12),
 
@@ -878,7 +878,7 @@ class _PayDebtModalState extends ConsumerState<PayDebtModal> {
                           children: [
                             Text(
                               'Saldo Kas Anda: ${CurrencyFormatter.formatRupiah(currentBalance)}',
-                              style: GoogleFonts.plusJakartaSans(
+                              style: GoogleFonts.inter(
                                 color: isDebt ? (currentBalance > 0 ? AppTheme.textDark : AppTheme.redMain) : AppTheme.textDark,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
@@ -888,7 +888,7 @@ class _PayDebtModalState extends ConsumerState<PayDebtModal> {
                               isDebt
                                   ? 'Pembayaran akan otomatis memotong Saldo Kas Anda'
                                   : 'Uang yang diterima akan otomatis menambah Saldo Kas Anda',
-                              style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 10),
+                              style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 10),
                             ),
                           ],
                         ),
@@ -899,7 +899,7 @@ class _PayDebtModalState extends ConsumerState<PayDebtModal> {
                 const SizedBox(height: 16),
 
                 // Symmetrical Luxury Nominal Box with "Rp"
-                Text('NOMINAL PEMBAYARAN', style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
+                Text('NOMINAL PEMBAYARAN', style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -915,7 +915,7 @@ class _PayDebtModalState extends ConsumerState<PayDebtModal> {
                     children: [
                       Text(
                         'Rp',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.inter(
                           color: AppTheme.textDark,
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
@@ -928,7 +928,7 @@ class _PayDebtModalState extends ConsumerState<PayDebtModal> {
                           keyboardType: TextInputType.number,
                           inputFormatters: [ThousandsSeparatorInputFormatter()],
                           autofocus: true,
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.inter(
                             color: isDebt ? AppTheme.redMain : AppTheme.bluePrimary,
                             fontSize: 24,
                             fontWeight: FontWeight.w900,
@@ -950,7 +950,7 @@ class _PayDebtModalState extends ConsumerState<PayDebtModal> {
                 // Tanggal Pembayaran / Cicilan
                 Text(
                   isDebt ? 'TANGGAL PEMBAYARAN HUTANG' : 'TANGGAL PENERIMAAN PIUTANG',
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: GoogleFonts.inter(color: AppTheme.textMuted, fontSize: 11, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
                 InkWell(
@@ -978,7 +978,7 @@ class _PayDebtModalState extends ConsumerState<PayDebtModal> {
                         Expanded(
                           child: Text(
                             AppDateFormatter.formatFull(_paymentDate),
-                            style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 13),
+                            style: GoogleFonts.inter(color: AppTheme.textDark, fontWeight: FontWeight.bold, fontSize: 13),
                           ),
                         ),
                         const Icon(Icons.keyboard_arrow_down_rounded, color: AppTheme.textMuted, size: 20),
@@ -990,7 +990,7 @@ class _PayDebtModalState extends ConsumerState<PayDebtModal> {
 
                 TextField(
                   controller: _noteController,
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 13),
+                  style: GoogleFonts.inter(color: AppTheme.textDark, fontSize: 13),
                   decoration: InputDecoration(
                     hintText: isDebt ? 'Keterangan (misal: Cicilan ke-1)...' : 'Keterangan (misal: Transfer BCA)...',
                     hintStyle: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
@@ -1014,7 +1014,7 @@ class _PayDebtModalState extends ConsumerState<PayDebtModal> {
                   ),
                   child: Text(
                     isDebt ? 'Konfirmasi Bayar Hutang' : 'Konfirmasi Terima Piutang',
-                    style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 14),
+                    style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                 ),
               ],

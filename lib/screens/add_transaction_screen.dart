@@ -134,7 +134,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     final isIncome = _type == 'pemasukan';
     final pageTitle = isIncome ? 'Catat Pemasukan' : 'Catat Pengeluaran';
     final pageSubtitle = isIncome ? 'Tambah transaksi pemasukan baru' : 'Tambah transaksi pengeluaran baru';
-    final primaryColor = isIncome ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+    final primaryColor = isIncome ? const Color(0xFF34C759) : const Color(0xFFFF3B30);
 
     return Scaffold(
       backgroundColor: const Color(0xFFEEF4FC),
@@ -263,13 +263,13 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 11),
                           decoration: BoxDecoration(
                             gradient: !isIncome
-                                ? const LinearGradient(colors: [Color(0xFFEF4444), Color(0xFFDC2626)])
+                                ? const LinearGradient(colors: [Color(0xFFFF3B30), Color(0xFFE02820)])
                                 : null,
                             borderRadius: BorderRadius.circular(20),
                             boxShadow: !isIncome
                                 ? [
                                     BoxShadow(
-                                      color: const Color(0xFFEF4444).withValues(alpha: 0.28),
+                                      color: const Color(0xFFFF3B30).withValues(alpha: 0.28),
                                       blurRadius: 10,
                                       offset: const Offset(0, 3),
                                     ),
@@ -307,13 +307,13 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 11),
                           decoration: BoxDecoration(
                             gradient: isIncome
-                                ? const LinearGradient(colors: [Color(0xFF10B981), Color(0xFF059669)])
+                                ? const LinearGradient(colors: [Color(0xFF34C759), Color(0xFF28B446)])
                                 : null,
                             borderRadius: BorderRadius.circular(20),
                             boxShadow: isIncome
                                 ? [
                                     BoxShadow(
-                                      color: const Color(0xFF10B981).withValues(alpha: 0.28),
+                                      color: const Color(0xFF34C759).withValues(alpha: 0.28),
                                       blurRadius: 10,
                                       offset: const Offset(0, 3),
                                     ),
@@ -750,13 +750,13 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                     colors: isIncome
-                        ? const [Color(0xFF10B981), Color(0xFF059669)]
-                        : const [Color(0xFF3B82F6), Color(0xFF0066FF)],
+                        ? const [Color(0xFF34C759), Color(0xFF28B446)]
+                        : const [Color(0xFF007AFF), Color(0xFF0055E6)],
                   ),
                   borderRadius: BorderRadius.circular(18),
                   boxShadow: [
                     BoxShadow(
-                      color: (isIncome ? const Color(0xFF10B981) : const Color(0xFF0066FF)).withValues(alpha: 0.30),
+                      color: (isIncome ? const Color(0xFF34C759) : const Color(0xFF007AFF)).withValues(alpha: 0.30),
                       blurRadius: 16,
                       offset: const Offset(0, 6),
                     ),

@@ -129,7 +129,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         ),
         title: Text(
           'Daftar Akun Baru',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.inter(
             fontWeight: FontWeight.bold,
             fontSize: 16,
             color: AppTheme.textDark,
@@ -208,7 +208,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
                     Text(
                       'Buat Akun Buku Kas',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.inter(
                         fontSize: 21,
                         fontWeight: FontWeight.w900,
                         color: AppTheme.textDark,
@@ -218,7 +218,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     const SizedBox(height: 4),
                     Text(
                       'Catat keuangan mandiri & tersinkronisasi ke cloud',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.inter(
                         fontSize: 12,
                         color: AppTheme.textMuted,
                       ),
@@ -251,7 +251,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               // Nama Lengkap
                               Text(
                                 'Nama Lengkap',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.inter(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                   color: AppTheme.textDark,
@@ -260,10 +260,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               const SizedBox(height: 6),
                               TextField(
                                 controller: _nameController,
-                                style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppTheme.textDark),
+                                style: GoogleFonts.inter(fontSize: 13, color: AppTheme.textDark),
                                 decoration: InputDecoration(
                                   hintText: 'Contoh: Ahmad Fauzi',
-                                  hintStyle: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppTheme.textLight),
+                                  hintStyle: GoogleFonts.inter(fontSize: 12, color: AppTheme.textLight),
                                   prefixIcon: const Icon(Icons.person_outline_rounded, color: AppTheme.textMuted, size: 18),
                                   filled: true,
                                   fillColor: const Color(0xFFF8FAFC),
@@ -277,7 +277,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               // Email
                               Text(
                                 'Alamat Email',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.inter(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                   color: AppTheme.textDark,
@@ -287,10 +287,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               TextField(
                                 controller: _emailController,
                                 keyboardType: TextInputType.emailAddress,
-                                style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppTheme.textDark),
+                                style: GoogleFonts.inter(fontSize: 13, color: AppTheme.textDark),
                                 decoration: InputDecoration(
                                   hintText: 'emailanda@gmail.com',
-                                  hintStyle: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppTheme.textLight),
+                                  hintStyle: GoogleFonts.inter(fontSize: 12, color: AppTheme.textLight),
                                   prefixIcon: const Icon(Icons.mail_outline_rounded, color: AppTheme.textMuted, size: 18),
                                   filled: true,
                                   fillColor: const Color(0xFFF8FAFC),
@@ -304,7 +304,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               // Password
                               Text(
                                 'Password (min. 6 karakter)',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.inter(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                   color: AppTheme.textDark,
@@ -314,7 +314,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               TextField(
                                 controller: _passwordController,
                                 obscureText: _obscurePassword,
-                                style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppTheme.textDark),
+                                style: GoogleFonts.inter(fontSize: 13, color: AppTheme.textDark),
                                 decoration: InputDecoration(
                                   hintText: '••••••••',
                                   prefixIcon: const Icon(Icons.lock_outline_rounded, color: AppTheme.textMuted, size: 18),
@@ -334,7 +334,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               // Konfirmasi Password
                               Text(
                                 'Ulangi Password',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.inter(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                   color: AppTheme.textDark,
@@ -344,7 +344,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               TextField(
                                 controller: _confirmPasswordController,
                                 obscureText: _obscureConfirmPassword,
-                                style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppTheme.textDark),
+                                style: GoogleFonts.inter(fontSize: 13, color: AppTheme.textDark),
                                 decoration: InputDecoration(
                                   hintText: '••••••••',
                                   prefixIcon: const Icon(Icons.lock_reset_rounded, color: AppTheme.textMuted, size: 18),
@@ -366,7 +366,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 children: [
                                   Text(
                                     'Google Gemini API Key ',
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.inter(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                       color: AppTheme.textDark,
@@ -380,7 +380,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                     ),
                                     child: Text(
                                       'Opsional',
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: GoogleFonts.inter(
                                         fontSize: 9.5,
                                         fontWeight: FontWeight.w700,
                                         color: const Color(0xFFD97706),
@@ -392,10 +392,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               const SizedBox(height: 6),
                               TextField(
                                 controller: _apiKeyController,
-                                style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppTheme.textDark),
+                                style: GoogleFonts.inter(fontSize: 13, color: AppTheme.textDark),
                                 decoration: InputDecoration(
                                   hintText: 'Tempel API Key AI (AIzaSy... / AQ...)',
-                                  hintStyle: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: AppTheme.textLight),
+                                  hintStyle: GoogleFonts.inter(fontSize: 11.5, color: AppTheme.textLight),
                                   prefixIcon: const Icon(Icons.auto_awesome_rounded, color: Color(0xFF8B5CF6), size: 18),
                                   filled: true,
                                   fillColor: const Color(0xFFF8FAFC),
@@ -431,7 +431,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                             const SizedBox(width: 8),
                                             Text(
                                               'Daftar Akun Sekarang',
-                                              style: GoogleFonts.plusJakartaSans(
+                                              style: GoogleFonts.inter(
                                                 fontSize: 13.5,
                                                 fontWeight: FontWeight.w800,
                                               ),
@@ -452,7 +452,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       children: [
                         Text(
                           'Sudah memiliki akun? ',
-                          style: GoogleFonts.plusJakartaSans(
+                          style: GoogleFonts.inter(
                             color: AppTheme.textMuted,
                             fontSize: 12.5,
                           ),
@@ -461,7 +461,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           onTap: () => Navigator.of(context).pop(),
                           child: Text(
                             'Masuk di Sini',
-                            style: GoogleFonts.plusJakartaSans(
+                            style: GoogleFonts.inter(
                               color: AppTheme.bluePrimary,
                               fontWeight: FontWeight.bold,
                               fontSize: 12.5,

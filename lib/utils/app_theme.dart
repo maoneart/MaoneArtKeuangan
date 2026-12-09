@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  // Royal Blue Theme Tokens (BuildWithAngga / www/Keuangan Concept)
-  static const Color blueDark = Color(0xFF002680);
-  static const Color bluePrimary = Color(0xFF0047CC);
-  static const Color blueAccent = Color(0xFF0056FB);
+  // Apple iOS System-Inspired Palette
+  static const Color blueDark = Color(0xFF0051B3);
+  static const Color bluePrimary = Color(0xFF007AFF);
+  static const Color blueAccent = Color(0xFF0A84FF);
   static const Color blueLight = Color(0xFFEEF4FF);
   static const Color blueSoft = Color(0xFFF4F8FF);
 
@@ -20,11 +20,11 @@ class AppTheme {
   static const Color textMuted = Color(0xFF64748B);
   static const Color textLight = Color(0xFF94A3B8);
 
-  // Status & Financial Indicators
-  static const Color greenMain = Color(0xFF059669);
+  // Status & Financial Indicators (Apple iOS System Colors)
+  static const Color greenMain = Color(0xFF34C759);
   static const Color greenSoft = Color(0xFFD1FAE5);
 
-  static const Color redMain = Color(0xFFDC2626);
+  static const Color redMain = Color(0xFFFF3B30);
   static const Color redSoft = Color(0xFFFEE2E2);
 
   static const Color cyanMain = Color(0xFF0284C7);
@@ -59,14 +59,14 @@ class AppTheme {
         surface: cardBg,
         error: redMain,
       ),
-      textTheme: GoogleFonts.plusJakartaSansTextTheme(ThemeData.light().textTheme),
+      textTheme: GoogleFonts.interTextTheme(ThemeData.light().textTheme),
       appBarTheme: AppBarTheme(
         backgroundColor: cardBg,
         elevation: 0,
         centerTitle: false,
         scrolledUnderElevation: 1,
         iconTheme: const IconThemeData(color: textDark),
-        titleTextStyle: GoogleFonts.plusJakartaSans(
+        titleTextStyle: GoogleFonts.inter(
           color: textDark,
           fontSize: 18,
           fontWeight: FontWeight.bold,

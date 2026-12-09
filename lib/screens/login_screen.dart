@@ -139,7 +139,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                     Text(
                       'MaoneArt Keuangan',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.inter(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.textDark,
@@ -149,7 +149,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: 6),
                     Text(
                       'Cloud Database Sync • api.maoneart.my.id',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.inter(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.textMuted,
@@ -181,7 +181,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             children: [
                               Text(
                                 'Masuk ke Akun Anda',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.inter(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w800,
                                   color: AppTheme.textDark,
@@ -190,7 +190,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               const SizedBox(height: 4),
                               Text(
                                 'Cukup 1 kali login, data Anda otomatis aman di cloud selamanya.',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.inter(
                                   fontSize: 11.5,
                                   color: AppTheme.textMuted,
                                 ),
@@ -200,7 +200,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               // Email Field
                               Text(
                                 'Email Akun',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.inter(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
                                   color: AppTheme.textDark,
@@ -210,7 +210,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               TextField(
                                 controller: _emailController,
                                 keyboardType: TextInputType.emailAddress,
-                                style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppTheme.textDark),
+                                style: GoogleFonts.inter(fontSize: 13, color: AppTheme.textDark),
                                 decoration: InputDecoration(
                                   hintText: 'nama@domain.com',
                                   prefixIcon: const Icon(Icons.mail_outline_rounded, size: 20, color: AppTheme.bluePrimary),
@@ -226,7 +226,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               // Password Field
                               Text(
                                 'Kata Sandi / Password',
-                                style: GoogleFonts.plusJakartaSans(
+                                style: GoogleFonts.inter(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
                                   color: AppTheme.textDark,
@@ -236,7 +236,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               TextField(
                                 controller: _passwordController,
                                 obscureText: _obscurePassword,
-                                style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppTheme.textDark),
+                                style: GoogleFonts.inter(fontSize: 13, color: AppTheme.textDark),
                                 decoration: InputDecoration(
                                   hintText: '••••••••',
                                   prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20, color: AppTheme.bluePrimary),
@@ -282,7 +282,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                             const SizedBox(width: 8),
                                             Text(
                                               'Masuk Akun',
-                                              style: GoogleFonts.plusJakartaSans(
+                                              style: GoogleFonts.inter(
                                                 fontSize: 13.5,
                                                 fontWeight: FontWeight.w800,
                                               ),
@@ -297,7 +297,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 children: [
                                   Text(
                                     'Belum punya akun? ',
-                                    style: GoogleFonts.plusJakartaSans(
+                                    style: GoogleFonts.inter(
                                       color: AppTheme.textMuted,
                                       fontSize: 12.5,
                                     ),
@@ -310,7 +310,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     },
                                     child: Text(
                                       'Daftar Sekarang',
-                                      style: GoogleFonts.plusJakartaSans(
+                                      style: GoogleFonts.inter(
                                         color: AppTheme.bluePrimary,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 12.5,
@@ -328,7 +328,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: 24),
                     Text(
                       'Tersinkronisasi otomatis & aman dengan Cloud Server',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.inter(
                         fontSize: 11,
                         color: AppTheme.textMuted,
                       ),
