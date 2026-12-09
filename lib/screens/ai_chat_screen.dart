@@ -46,13 +46,6 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
   @override
   void initState() {
     super.initState();
-    _messages.add(
-      ChatBubbleMessage(
-        sender: 'ai',
-        text: 'Halo! Saya **MaoneArt AI Assistant** 🤖✨\n\nAnda bisa curhat tentang segala hal seputar keuangan Anda:\n• 💸 **Pemasukan & Pengeluaran** *(misal: "Makan siang 25rb & bensin 30rb")*\n• 🤝 **Hutang & Piutang** *(misal: "Pinjam uang ke Budi 500rb")*\n• 🎯 **Target Tabungan & Setoran** *(misal: "Bikin target nabung beli HP 3jt")*\n\nSemua akan otomatis saya rangkum dan bisa langsung Anda simpan dengan 1 klik!',
-        timestamp: DateTime.now(),
-      ),
-    );
   }
 
   @override
@@ -265,13 +258,6 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                       onTap: () {
                         setState(() {
                           _messages.clear();
-                          _messages.add(
-                            ChatBubbleMessage(
-                              sender: 'ai',
-                              text: 'Percakapan telah dibersihkan. Silakan ceritakan transaksi, hutang, atau tabungan apa saja!',
-                              timestamp: DateTime.now(),
-                            ),
-                          );
                         });
                       },
                     ),
@@ -334,7 +320,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
 
               // ==================== 2. CHAT MESSAGES / WELCOME CARD ====================
               Expanded(
-                child: _messages.length <= 1
+                child: _messages.isEmpty
                     ? SingleChildScrollView(
                         controller: _scrollController,
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -372,7 +358,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                 ),
 
               // Suggestion Chips
-              if (_messages.length <= 2 && !_isLoading)
+              if (_messages.isEmpty && !_isLoading)
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
