@@ -182,230 +182,531 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final bottomSafe = MediaQuery.of(context).padding.bottom;
 
+    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+
     return Scaffold(
-      backgroundColor: AppTheme.bgApp,
-      appBar: AppBar(
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF8B5CF6), Color(0xFF0047CC)],
-                ),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 18),
-            ),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'MaoneArt AI Assistant',
-                  style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.textDark),
-                ),
-                Text(
-                  'Curhat Transaksi, Hutang & Tabungan',
-                  style: GoogleFonts.plusJakartaSans(color: AppTheme.greenMain, fontSize: 11, fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-          ],
+      backgroundColor: const Color(0xFFEEF4FC),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFEEF4FC),
+              Color(0xFFF6F8FD),
+              Color(0xFFEBF1FA),
+            ],
+          ),
         ),
-        actions: [
-          IconButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const ApiKeyTutorialScreen()),
-            ),
-            icon: const Icon(Icons.menu_book_rounded, color: Color(0xFF6366F1)),
-            tooltip: 'Panduan API Key',
-          ),
-          IconButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SettingsScreen()),
-            ),
-            icon: const Icon(Icons.key_rounded, color: AppTheme.bluePrimary),
-            tooltip: 'Atur API Key',
-          ),
-          IconButton(
-            onPressed: () {
-              setState(() {
-                _messages.clear();
-                _messages.add(
-                  ChatBubbleMessage(
-                    sender: 'ai',
-                    text: 'Percakapan telah dibersihkan. Silakan ceritakan transaksi, hutang, atau tabungan apa saja!',
-                    timestamp: DateTime.now(),
-                  ),
-                );
-              });
-            },
-            icon: const Icon(Icons.refresh_rounded, color: AppTheme.textMuted),
-            tooltip: 'Bersihkan Chat',
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Warning Banner if API Key is not configured
-            if (!hasApiKey)
-              Container(
-                margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFFBEB),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFFDE68A)),
-                ),
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              // ==================== 1. CUSTOM iOS GLASS HEADER ====================
+              Padding(
+                padding: EdgeInsets.fromLTRB(16, isLandscape ? 8 : 10, 16, 8),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, color: Color(0xFFD97706), size: 20),
-                    const SizedBox(width: 10),
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFF6366F1), Color(0xFF2563EB)],
+                        ),
+                        borderRadius: BorderRadius.circular(13),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF2563EB).withValues(alpha: 0.25),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 21),
+                    ),
+                    const SizedBox(width: 11),
                     Expanded(
-                      child: Text(
-                        'Gemini API Key belum dimasukkan. Dapatkan kunci gratis dan masukkan di Pengaturan.',
-                        style: GoogleFonts.plusJakartaSans(color: const Color(0xFF92400E), fontSize: 11.5),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'MaoneArt AI Assistant',
+                            style: GoogleFonts.inter(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                              color: const Color(0xFF0F172A),
+                              letterSpacing: -0.3,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            'Curhat Transaksi, Hutang & Tabungan',
+                            style: GoogleFonts.inter(
+                              color: const Color(0xFF64748B),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(width: 6),
-                    OutlinedButton(
-                      onPressed: () => Navigator.of(context).push(
+                    _buildHeaderCircleBtn(
+                      icon: Icons.menu_book_rounded,
+                      color: const Color(0xFF6366F1),
+                      tooltip: 'Panduan API Key',
+                      onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const ApiKeyTutorialScreen()),
                       ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF92400E),
-                        side: const BorderSide(color: Color(0xFFD97706)),
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        minimumSize: Size.zero,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      ),
-                      child: const Text('Tutorial', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold)),
                     ),
-                    const SizedBox(width: 4),
-                    ElevatedButton(
-                      onPressed: () => Navigator.of(context).push(
+                    const SizedBox(width: 6),
+                    _buildHeaderCircleBtn(
+                      icon: Icons.vpn_key_rounded,
+                      color: const Color(0xFF2563EB),
+                      tooltip: 'Atur API Key',
+                      onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const SettingsScreen()),
                       ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFD97706),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        minimumSize: Size.zero,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        elevation: 0,
-                      ),
-                      child: const Text('Isi Key', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                    ),
+                    const SizedBox(width: 6),
+                    _buildHeaderCircleBtn(
+                      icon: Icons.refresh_rounded,
+                      color: const Color(0xFF475569),
+                      tooltip: 'Bersihkan Chat',
+                      onTap: () {
+                        setState(() {
+                          _messages.clear();
+                          _messages.add(
+                            ChatBubbleMessage(
+                              sender: 'ai',
+                              text: 'Percakapan telah dibersihkan. Silakan ceritakan transaksi, hutang, atau tabungan apa saja!',
+                              timestamp: DateTime.now(),
+                            ),
+                          );
+                        });
+                      },
                     ),
                   ],
                 ),
               ),
 
-            // Chat Messages List
-            Expanded(
-              child: ListView.builder(
-                controller: _scrollController,
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                physics: const BouncingScrollPhysics(),
-                itemCount: _messages.length,
-                itemBuilder: (ctx, i) {
-                  final msg = _messages[i];
-                  final isUser = msg.sender == 'user';
-                  return _buildChatBubble(msg, isUser, categories, savings, debts);
-                },
+              // Warning Banner if API Key is not configured
+              if (!hasApiKey)
+                Container(
+                  margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFFBEB),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFFDE68A)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.info_outline_rounded, color: Color(0xFFD97706), size: 20),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Gemini API Key belum dimasukkan. Dapatkan kunci gratis dan masukkan di Pengaturan.',
+                          style: GoogleFonts.inter(color: const Color(0xFF92400E), fontSize: 11.5),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      OutlinedButton(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const ApiKeyTutorialScreen()),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF92400E),
+                          side: const BorderSide(color: Color(0xFFD97706)),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          minimumSize: Size.zero,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        child: const Text('Tutorial', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold)),
+                      ),
+                      const SizedBox(width: 4),
+                      ElevatedButton(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFD97706),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          minimumSize: Size.zero,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          elevation: 0,
+                        ),
+                        child: const Text('Isi Key', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                      ),
+                    ],
+                  ),
+                ),
+
+              // ==================== 2. CHAT MESSAGES / WELCOME CARD ====================
+              Expanded(
+                child: _messages.length <= 1
+                    ? SingleChildScrollView(
+                        controller: _scrollController,
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                        physics: const BouncingScrollPhysics(),
+                        child: _buildWelcomeHeroCard(),
+                      )
+                    : ListView.builder(
+                        controller: _scrollController,
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                        physics: const BouncingScrollPhysics(),
+                        itemCount: _messages.length,
+                        itemBuilder: (ctx, i) {
+                          final msg = _messages[i];
+                          final isUser = msg.sender == 'user';
+                          return _buildChatBubble(msg, isUser, categories, savings, debts);
+                        },
+                      ),
+              ),
+
+              // Loading Indicator
+              if (_isLoading)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    children: [
+                      const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF0066FF))),
+                      const SizedBox(width: 10),
+                      Text(
+                        'AI sedang menganalisis curhat Anda...',
+                        style: GoogleFonts.inter(color: const Color(0xFF64748B), fontSize: 12, fontStyle: FontStyle.italic),
+                      ),
+                    ],
+                  ),
+                ),
+
+              // Suggestion Chips
+              if (_messages.length <= 2 && !_isLoading)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+                  child: Row(
+                    children: [
+                      _buildSuggestionChip('🍜 Makan siang 25rb & bensin 30rb'),
+                      const SizedBox(width: 8),
+                      _buildSuggestionChip('🤝 Pinjam uang ke Budi 500rb'),
+                      const SizedBox(width: 8),
+                      _buildSuggestionChip('📱 Bikin target nabung HP 3jt'),
+                      const SizedBox(width: 8),
+                      _buildSuggestionChip('💰 Setor 100rb tabungan HP'),
+                    ],
+                  ),
+                ),
+
+              // ==================== 3. FLOATING PILL INPUT BAR ====================
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  4,
+                  16,
+                  bottomInset > 0
+                      ? bottomInset + 8
+                      : bottomSafe + (isLandscape ? 14 : 10),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.94),
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(color: Colors.white, width: 1.5),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF0F172A).withValues(alpha: 0.06),
+                              blurRadius: 16,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.auto_awesome_rounded, color: Color(0xFF6366F1), size: 19),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: TextField(
+                                controller: _textController,
+                                style: GoogleFonts.inter(color: const Color(0xFF0F172A), fontSize: 13.5),
+                                minLines: 1,
+                                maxLines: 4,
+                                decoration: const InputDecoration(
+                                  hintText: 'Curhat transaksi, hutang, atau tabungan...',
+                                  hintStyle: TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                                  border: InputBorder.none,
+                                  isDense: true,
+                                  contentPadding: EdgeInsets.symmetric(vertical: 13),
+                                ),
+                                onSubmitted: (_) => _sendMessage(),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    GestureDetector(
+                      onTap: _isLoading ? null : () => _sendMessage(),
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xFF3B82F6), Color(0xFF0066FF)],
+                          ),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF0066FF).withValues(alpha: 0.32),
+                              blurRadius: 14,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeaderCircleBtn({
+    required IconData icon,
+    required Color color,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.92),
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Icon(icon, color: color, size: 18),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWelcomeHeroCard() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white, width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withValues(alpha: 0.055),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Top Robot Hero Banner (Chat ai.png)
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            child: Image.asset(
+              'assets/images/chat_ai_hero.png',
+              width: double.infinity,
+              height: 132,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Container(
+                height: 110,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFF3B82F6), Color(0xFF0066FF)],
+                  ),
+                ),
               ),
             ),
-
-            // Loading Indicator
-            if (_isLoading)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                alignment: Alignment.centerLeft,
-                child: Row(
-                  children: [
-                    const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.bluePrimary)),
-                    const SizedBox(width: 10),
-                    Text(
-                      'AI sedang menganalisis curhat Anda...',
-                      style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 12, fontStyle: FontStyle.italic),
-                    ),
-                  ],
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Halo! Saya MaoneArt AI Assistant 👋✨',
+                  style: GoogleFonts.inter(
+                    color: const Color(0xFF0F172A),
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.2,
+                  ),
                 ),
-              ),
-
-            // Suggestion Chips
-            if (_messages.length <= 2 && !_isLoading)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                child: Row(
-                  children: [
-                    _buildSuggestionChip('🍜 Makan siang 25rb & bensin 30rb'),
-                    const SizedBox(width: 8),
-                    _buildSuggestionChip('🤝 Pinjam uang ke Budi 500rb'),
-                    const SizedBox(width: 8),
-                    _buildSuggestionChip('📱 Bikin target nabung HP 3jt'),
-                    const SizedBox(width: 8),
-                    _buildSuggestionChip('💰 Setor 100rb tabungan HP'),
-                  ],
+                const SizedBox(height: 6),
+                Text(
+                  'Anda bisa curhat tentang segala hal seputar keuangan Anda:',
+                  style: GoogleFonts.inter(
+                    color: const Color(0xFF475569),
+                    fontSize: 12.5,
+                    height: 1.35,
+                  ),
                 ),
-              ),
-
-            // Input Bar
-            Container(
-              padding: EdgeInsets.fromLTRB(
-                16,
-                8,
-                16,
-                bottomInset > 0
-                    ? bottomInset + 8
-                    : bottomSafe + (MediaQuery.of(context).orientation == Orientation.landscape ? 16 : 12),
-              ),
-              decoration: const BoxDecoration(
-                color: AppTheme.cardBg,
-                border: Border(top: BorderSide(color: AppTheme.borderLight)),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: AppTheme.borderLight),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: TextField(
-                        controller: _textController,
-                        style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 14),
-                        minLines: 1,
-                        maxLines: 4,
-                        decoration: const InputDecoration(
-                          hintText: 'Curhat transaksi, hutang, atau tabungan...',
-                          hintStyle: TextStyle(color: AppTheme.textMuted, fontSize: 13),
-                          border: InputBorder.none,
-                          isDense: true,
-                          contentPadding: EdgeInsets.symmetric(vertical: 12),
+                const SizedBox(height: 12),
+                _buildExampleRow(
+                  icon: Icons.payments_rounded,
+                  iconColor: const Color(0xFF10B981),
+                  iconBg: const Color(0xFFD1FAE5),
+                  title: 'Pemasukan & Pengeluaran',
+                  subtitle: 'Contoh: "Makan siang 25rb & bensin 30rb"',
+                  samplePrompt: 'Makan siang 25rb & bensin 30rb',
+                ),
+                const SizedBox(height: 8),
+                _buildExampleRow(
+                  icon: Icons.handshake_rounded,
+                  iconColor: const Color(0xFFF59E0B),
+                  iconBg: const Color(0xFFFEF3C7),
+                  title: 'Hutang & Piutang',
+                  subtitle: 'Contoh: "Pinjam uang ke Budi 500rb"',
+                  samplePrompt: 'Pinjam uang ke Budi 500rb',
+                ),
+                const SizedBox(height: 8),
+                _buildExampleRow(
+                  icon: Icons.track_changes_rounded,
+                  iconColor: const Color(0xFFEC4899),
+                  iconBg: const Color(0xFFFCE7F3),
+                  title: 'Target Tabungan & Setoran',
+                  subtitle: 'Contoh: "Bikin target nabung beli HP 3jt"',
+                  samplePrompt: 'Bikin target nabung beli HP 3jt',
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEEF4FF),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.auto_awesome_rounded, color: Color(0xFF6366F1), size: 18),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: RichText(
+                          text: TextSpan(
+                            style: GoogleFonts.inter(
+                              color: const Color(0xFF334155),
+                              fontSize: 12,
+                              height: 1.35,
+                            ),
+                            children: const [
+                              TextSpan(text: 'Semua akan otomatis saya rangkum dan bisa langsung Anda simpan dengan '),
+                              TextSpan(
+                                text: '1 klik!',
+                                style: TextStyle(color: Color(0xFF2563EB), fontWeight: FontWeight.w700),
+                              ),
+                            ],
+                          ),
                         ),
-                        onSubmitted: (_) => _sendMessage(),
                       ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExampleRow({
+    required IconData icon,
+    required Color iconColor,
+    required Color iconBg,
+    required String title,
+    required String subtitle,
+    required String samplePrompt,
+  }) {
+    return InkWell(
+      onTap: () {
+        _textController.text = samplePrompt;
+      },
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF8FAFF),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE2E8F0).withValues(alpha: 0.7)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: iconBg,
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(icon, color: iconColor, size: 20),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: GoogleFonts.inter(
+                      color: const Color(0xFF0F172A),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Container(
-                    decoration: const BoxDecoration(
-                      gradient: AppTheme.royalBlueGradient,
-                      shape: BoxShape.circle,
+                  const SizedBox(height: 1),
+                  Text(
+                    subtitle,
+                    style: GoogleFonts.inter(
+                      color: const Color(0xFF64748B),
+                      fontSize: 11,
                     ),
-                    child: IconButton(
-                      onPressed: _isLoading ? null : () => _sendMessage(),
-                      icon: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
-                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
+            const Icon(Icons.chevron_right_rounded, color: Color(0xFF94A3B8), size: 18),
           ],
         ),
       ),
@@ -413,12 +714,27 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
   }
 
   Widget _buildSuggestionChip(String text) {
-    return ActionChip(
-      label: Text(text, style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: AppTheme.textDark)),
-      backgroundColor: AppTheme.cardBg,
-      side: const BorderSide(color: AppTheme.borderLight),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      onPressed: () => _sendMessage(text),
+    return GestureDetector(
+      onTap: () => _sendMessage(text),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: Colors.white, width: 1.2),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0F172A).withValues(alpha: 0.045),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Text(
+          text,
+          style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500, color: const Color(0xFF1E293B)),
+        ),
+      ),
     );
   }
 
