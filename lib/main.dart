@@ -20,12 +20,13 @@ void main() async {
   final bool hasSeenOnboarding = prefs.getBool(OnboardingScreen.prefKey) ?? false;
   final bool isLoggedIn = await AuthService.isLoggedIn();
 
-  // Set status bar transparan modern
+  // Set status bar transparan dengan ikon gelap (karena background terang iOS)
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: AppTheme.cardBg,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+      systemNavigationBarColor: Colors.transparent,
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
@@ -62,11 +63,20 @@ class MaoneArtKeuanganApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'MaoneArt Keuangan',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      home: _getHome(),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
+      child: MaterialApp(
+        title: 'MaoneArt Keuangan',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        home: _getHome(),
+      ),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/ios_mesh_background.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../models/transaction_model.dart';
@@ -58,18 +59,7 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
           label: Text('Catat Transaksi', style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 13)),
         ),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFEEF4FC),
-              Color(0xFFF6F8FD),
-              Color(0xFFEBF1FA),
-            ],
-          ),
-        ),
+      body: IosMeshBackground(
         child: Column(
           children: [
             // Custom iOS Glass Header (same as Beranda/Laporan)
