@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -6,7 +7,6 @@ import '../models/transaction_model.dart';
 import '../providers/financial_provider.dart';
 import '../utils/app_theme.dart';
 import '../utils/currency_formatter.dart';
-import '../widgets/glass_card.dart';
 import '../widgets/maoneart_modal.dart';
 import '../widgets/date_picker_modal.dart';
 import 'category_management_screen.dart';
@@ -31,8 +31,10 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   late String _type;
   final TextEditingController _amountController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();
+  final PageController _categoryPageController = PageController();
   DateTime _selectedDate = DateTime.now();
   int? _selectedCategoryId;
+  int _categoryPage = 0;
 
   @override
   void initState() {
@@ -45,7 +47,20 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   void dispose() {
     _amountController.dispose();
     _noteController.dispose();
+    _categoryPageController.dispose();
     super.dispose();
+  }
+
+  void _switchType(String newType) {
+    if (_type == newType) return;
+    setState(() {
+      _type = newType;
+      _selectedCategoryId = null;
+      _categoryPage = 0;
+    });
+    if (_categoryPageController.hasClients) {
+      _categoryPageController.jumpToPage(0);
+    }
   }
 
   void _submit() async {
@@ -78,7 +93,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
           MaoneArtModal.showAlertModal(
             context: context,
             title: 'Saldo Kas Tidak Cukup',
-            message: 'Saldo kas Anda saat ini (${CurrencyFormatter.formatRupiah(summary.netBalance)}) tidak mencukupi untuk pengeluaran sebesar ${CurrencyFormatter.formatRupiah(amount)}.\n\nSilakan top up kas atau sesuaikan nominal pengeluaran.',
+            message:
+                'Saldo kas Anda saat ini (${CurrencyFormatter.formatRupiah(summary.netBalance)}) tidak mencupi untuk pengeluaran sebesar ${CurrencyFormatter.formatRupiah(amount)}.\n\nSilakan top up kas atau sesuaikan nominal pengeluaran.',
             accentColor: AppTheme.redMain,
             icon: Icons.warning_amber_rounded,
             buttonText: 'Mengerti',
@@ -111,64 +127,151 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   @override
   Widget build(BuildContext context) {
     final categoriesAsync = ref.watch(categoriesProvider);
+    final safePadding = MediaQuery.of(context).padding;
     final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
-    final bottomPadding = MediaQuery.of(context).padding.bottom + (isLandscape ? 30 : 50);
+    final bottomPadding = safePadding.bottom + (isLandscape ? 20 : 24);
 
     final isIncome = _type == 'pemasukan';
-    final pageTitle = isIncome ? 'Top Up Saldo Kas' : 'Catat Pengeluaran';
-    final primaryColor = isIncome ? AppTheme.greenMain : AppTheme.redMain;
+    final pageTitle = isIncome ? 'Catat Pemasukan' : 'Catat Pengeluaran';
+    final pageSubtitle = isIncome ? 'Tambah transaksi pemasukan baru' : 'Tambah transaksi pengeluaran baru';
+    final primaryColor = isIncome ? const Color(0xFF10B981) : const Color(0xFFEF4444);
 
     return Scaffold(
-      backgroundColor: AppTheme.bgApp,
-      appBar: AppBar(
-        title: Text(
-          pageTitle,
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 18, color: AppTheme.textDark),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Kelola Kategori',
-            icon: const Icon(Icons.tune_rounded, color: AppTheme.bluePrimary),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const CategoryManagementScreen()),
-            ),
+      backgroundColor: const Color(0xFFEEF4FC),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFEEF4FC),
+              Color(0xFFF6F8FD),
+              Color(0xFFEBF1FA),
+            ],
           ),
-        ],
-      ),
-      body: SafeArea(
+        ),
         child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
+          padding: EdgeInsets.fromLTRB(16, safePadding.top + (isLandscape ? 8 : 12), 16, bottomPadding),
           physics: const BouncingScrollPhysics(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // ==================== 1. TAB SWITCHER (Pengeluaran vs Pemasukan) ====================
+              // ==================== 1. CUSTOM iOS GLASS HEADER ====================
+              Row(
+                children: [
+                  InkWell(
+                    onTap: () => Navigator.of(context).pop(),
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 1.5),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A), size: 20),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          pageTitle,
+                          style: GoogleFonts.inter(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 17.5,
+                            color: const Color(0xFF0F172A),
+                            letterSpacing: -0.3,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          pageSubtitle,
+                          style: GoogleFonts.inter(
+                            color: const Color(0xFF64748B),
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  InkWell(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const CategoryManagementScreen()),
+                    ),
+                    borderRadius: BorderRadius.circular(13),
+                    child: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        borderRadius: BorderRadius.circular(13),
+                        border: Border.all(color: Colors.white, width: 1.5),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(Icons.tune_rounded, color: Color(0xFF2563EB), size: 20),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // ==================== 2. TAB SWITCHER (Pengeluaran vs Pemasukan) ====================
               Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.borderLight),
+                  color: Colors.white.withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: Colors.white, width: 1.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.045),
+                      blurRadius: 14,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
                 padding: const EdgeInsets.all(4),
                 child: Row(
                   children: [
                     Expanded(
                       child: GestureDetector(
-                        onTap: () => setState(() {
-                          _type = 'pengeluaran';
-                          _selectedCategoryId = null;
-                        }),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        onTap: () => _switchType('pengeluaran'),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          padding: const EdgeInsets.symmetric(vertical: 11),
                           decoration: BoxDecoration(
-                            color: !isIncome ? AppTheme.redMain : Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
+                            gradient: !isIncome
+                                ? const LinearGradient(colors: [Color(0xFFEF4444), Color(0xFFDC2626)])
+                                : null,
+                            borderRadius: BorderRadius.circular(20),
                             boxShadow: !isIncome
                                 ? [
                                     BoxShadow(
-                                      color: AppTheme.redMain.withValues(alpha: 0.3),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 2),
+                                      color: const Color(0xFFEF4444).withValues(alpha: 0.28),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 3),
                                     ),
                                   ]
                                 : null,
@@ -177,14 +280,17 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.arrow_upward_rounded, size: 16, color: !isIncome ? Colors.white : AppTheme.textMuted),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Pengeluaran (Bayar)',
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: !isIncome ? Colors.white : AppTheme.textMuted,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13,
+                              Icon(Icons.arrow_upward_rounded, size: 15, color: !isIncome ? Colors.white : const Color(0xFF475569)),
+                              const SizedBox(width: 5),
+                              Flexible(
+                                child: Text(
+                                  'Pengeluaran (Bayar)',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.inter(
+                                    color: !isIncome ? Colors.white : const Color(0xFF475569),
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12.5,
+                                  ),
                                 ),
                               ),
                             ],
@@ -195,21 +301,21 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                     const SizedBox(width: 4),
                     Expanded(
                       child: GestureDetector(
-                        onTap: () => setState(() {
-                          _type = 'pemasukan';
-                          _selectedCategoryId = null;
-                        }),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        onTap: () => _switchType('pemasukan'),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          padding: const EdgeInsets.symmetric(vertical: 11),
                           decoration: BoxDecoration(
-                            color: isIncome ? AppTheme.greenMain : Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
+                            gradient: isIncome
+                                ? const LinearGradient(colors: [Color(0xFF10B981), Color(0xFF059669)])
+                                : null,
+                            borderRadius: BorderRadius.circular(20),
                             boxShadow: isIncome
                                 ? [
                                     BoxShadow(
-                                      color: AppTheme.greenMain.withValues(alpha: 0.3),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 2),
+                                      color: const Color(0xFF10B981).withValues(alpha: 0.28),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 3),
                                     ),
                                   ]
                                 : null,
@@ -218,14 +324,17 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.arrow_downward_rounded, size: 16, color: isIncome ? Colors.white : AppTheme.textMuted),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Pemasukan (Top Up)',
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: isIncome ? Colors.white : AppTheme.textMuted,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13,
+                              Icon(Icons.arrow_downward_rounded, size: 15, color: isIncome ? Colors.white : const Color(0xFF475569)),
+                              const SizedBox(width: 5),
+                              Flexible(
+                                child: Text(
+                                  'Pemasukan (Top Up)',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.inter(
+                                    color: isIncome ? Colors.white : const Color(0xFF475569),
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12.5,
+                                  ),
                                 ),
                               ),
                             ],
@@ -236,63 +345,87 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
 
-              // ==================== 2. NOMINAL INPUT CARD ====================
-              GlassCard(
-                padding: const EdgeInsets.all(18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'NOMINAL TRANSAKSI',
-                      style: GoogleFonts.plusJakartaSans(
-                        color: AppTheme.textMuted,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.8,
-                      ),
+              // ==================== 3. NOMINAL INPUT CARD ====================
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.94),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white, width: 1.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.045),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
                     ),
-                    const SizedBox(height: 8),
+                  ],
+                ),
+                child: Row(
+                  children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      width: 48,
+                      height: 48,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: primaryColor.withValues(alpha: 0.4),
-                          width: 1.5,
-                        ),
+                        color: primaryColor.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      child: Row(
+                      child: Icon(Icons.account_balance_wallet_outlined, color: primaryColor, size: 24),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Rp',
-                            style: GoogleFonts.plusJakartaSans(
-                              color: AppTheme.textDark,
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
+                            'Nominal Transaksi',
+                            style: GoogleFonts.inter(
+                              color: const Color(0xFF0F172A),
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: TextField(
-                              controller: _amountController,
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [ThousandsSeparatorInputFormatter()],
-                              autofocus: true,
-                              style: GoogleFonts.plusJakartaSans(
-                                color: primaryColor,
-                                fontSize: 26,
-                                fontWeight: FontWeight.w900,
-                              ),
-                              decoration: const InputDecoration(
-                                border: InputBorder.none,
-                                hintText: '0',
-                                hintStyle: TextStyle(color: AppTheme.textLight, fontWeight: FontWeight.w600),
-                                isDense: true,
-                                contentPadding: EdgeInsets.zero,
-                              ),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: primaryColor.withValues(alpha: 0.06),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: primaryColor.withValues(alpha: 0.45), width: 1.4),
+                            ),
+                            child: Row(
+                              children: [
+                                Text(
+                                  'Rp',
+                                  style: GoogleFonts.inter(
+                                    color: const Color(0xFF0F172A),
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: TextField(
+                                    controller: _amountController,
+                                    keyboardType: TextInputType.number,
+                                    inputFormatters: [ThousandsSeparatorInputFormatter()],
+                                    autofocus: true,
+                                    style: GoogleFonts.inter(
+                                      color: primaryColor,
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                    decoration: const InputDecoration(
+                                      border: InputBorder.none,
+                                      hintText: '0',
+                                      hintStyle: TextStyle(color: Color(0xFF94A3B8), fontWeight: FontWeight.w700),
+                                      isDense: true,
+                                      contentPadding: EdgeInsets.zero,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -303,143 +436,250 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               ),
               const SizedBox(height: 16),
 
-              // ==================== 3. KATEGORI TRANSAKSI ====================
+              // ==================== 4. PILIH KATEGORI (8 PER PAGE SLIDABLE) ====================
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'PILIH KATEGORI (${isIncome ? 'PEMASUKAN' : 'PENGELUARAN'})',
-                    style: GoogleFonts.plusJakartaSans(
-                      color: AppTheme.textMuted,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.8,
-                    ),
+                  Row(
+                    children: [
+                      const Icon(Icons.grid_view_rounded, color: Color(0xFF0066FF), size: 17),
+                      const SizedBox(width: 7),
+                      Text(
+                        'Pilih Kategori (${isIncome ? 'Pemasukan' : 'Pengeluaran'})',
+                        style: GoogleFonts.inter(
+                          color: const Color(0xFF0F172A),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
                   ),
-                  TextButton.icon(
-                    onPressed: () => Navigator.of(context).push(
+                  InkWell(
+                    onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const CategoryManagementScreen()),
                     ),
-                    icon: const Icon(Icons.add_rounded, size: 14, color: AppTheme.bluePrimary),
-                    label: Text(
-                      'Kelola',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.bold, color: AppTheme.bluePrimary),
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE0EDFF),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.add_rounded, size: 14, color: Color(0xFF0066FF)),
+                          const SizedBox(width: 3),
+                          Text(
+                            'Kelola',
+                            style: GoogleFonts.inter(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF0066FF),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 10),
 
               categoriesAsync.when(
                 data: (cats) {
-                  final filtered = cats.where((c) => c.type == _type).toList();
+                  final filtered = cats.where((c) => c.type == _type).toList()
+                    ..sort((a, b) => (a.id ?? 999).compareTo(b.id ?? 999));
                   if (filtered.isEmpty) {
                     return Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: AppTheme.cardBg,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppTheme.borderLight),
+                        color: Colors.white.withValues(alpha: 0.92),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: Colors.white, width: 1.5),
                       ),
                       child: Center(
                         child: Text(
                           'Belum ada kategori ${_type == 'pemasukan' ? 'pemasukan' : 'pengeluaran'}',
-                          style: GoogleFonts.plusJakartaSans(color: AppTheme.textMuted, fontSize: 12),
+                          style: GoogleFonts.inter(color: const Color(0xFF64748B), fontSize: 12.5),
                         ),
                       ),
                     );
                   }
 
-                  final crossCount = isLandscape ? 6 : 3;
+                  // Bagi menjadi halaman isi 8 card (4 kolom × 2 baris) dengan geser kanan
+                  final pages = <List<CategoryModel>>[];
+                  for (var i = 0; i < filtered.length; i += 8) {
+                    pages.add(filtered.sublist(i, min(i + 8, filtered.length)));
+                  }
 
-                  return GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: filtered.length,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: crossCount,
-                      crossAxisSpacing: 8,
-                      mainAxisSpacing: 8,
-                      childAspectRatio: isLandscape ? 2.5 : 2.2,
-                    ),
-                    itemBuilder: (ctx, i) {
-                      final cat = filtered[i];
-                      final isSelected = _selectedCategoryId == cat.id;
+                  final safePage = _categoryPage.clamp(0, pages.length - 1);
+                  final screenWidth = MediaQuery.of(context).size.width - 32;
+                  final tileWidth = (screenWidth - 24) / 4;
+                  final tileHeight = tileWidth / 0.88;
+                  final rowsCount = pages[safePage].length > 4 ? 2 : 1;
+                  final pageHeight = (tileHeight * rowsCount) + (rowsCount == 2 ? 10 : 0) + 4;
 
-                      return GestureDetector(
-                        onTap: () => setState(() => _selectedCategoryId = cat.id),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: isSelected ? cat.color.withValues(alpha: 0.12) : AppTheme.cardBg,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: isSelected ? cat.color : AppTheme.borderLight,
-                              width: isSelected ? 1.8 : 0.8,
-                            ),
-                            boxShadow: isSelected
-                                ? [
-                                    BoxShadow(
-                                      color: cat.color.withValues(alpha: 0.18),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ]
-                                : null,
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 28,
-                                height: 28,
-                                decoration: BoxDecoration(
-                                  color: cat.color.withValues(alpha: 0.15),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(cat.iconData, color: cat.color, size: 15),
+                  return Column(
+                    children: [
+                      SizedBox(
+                        height: isLandscape ? 190 : pageHeight,
+                        child: PageView.builder(
+                          controller: _categoryPageController,
+                          itemCount: pages.length,
+                          onPageChanged: (idx) => setState(() => _categoryPage = idx),
+                          itemBuilder: (ctx, pageIdx) {
+                            final pageCats = pages[pageIdx];
+                            return GridView.builder(
+                              padding: EdgeInsets.zero,
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: pageCats.length,
+                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 4,
+                                crossAxisSpacing: 8,
+                                mainAxisSpacing: 10,
+                                childAspectRatio: 0.88,
                               ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  cat.name,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 11.5,
-                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                                    color: isSelected ? cat.color : AppTheme.textDark,
+                              itemBuilder: (ctx, i) {
+                                final cat = pageCats[i];
+                                final isSelected = _selectedCategoryId == cat.id;
+
+                                return GestureDetector(
+                                  onTap: () => setState(() => _selectedCategoryId = cat.id),
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      AnimatedContainer(
+                                        duration: const Duration(milliseconds: 180),
+                                        width: double.infinity,
+                                        height: double.infinity,
+                                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                                        decoration: BoxDecoration(
+                                          color: isSelected
+                                              ? cat.color.withValues(alpha: 0.10)
+                                              : Colors.white.withValues(alpha: 0.94),
+                                          borderRadius: BorderRadius.circular(16),
+                                          border: Border.all(
+                                            color: isSelected ? cat.color : Colors.white,
+                                            width: isSelected ? 1.6 : 1.4,
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: isSelected
+                                                  ? cat.color.withValues(alpha: 0.16)
+                                                  : const Color(0xFF0F172A).withValues(alpha: 0.045),
+                                              blurRadius: 12,
+                                              offset: const Offset(0, 4),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Column(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Container(
+                                              width: 38,
+                                              height: 38,
+                                              decoration: BoxDecoration(
+                                                color: cat.color.withValues(alpha: 0.14),
+                                                borderRadius: BorderRadius.circular(12),
+                                              ),
+                                              child: Icon(cat.iconData, color: cat.color, size: 20),
+                                            ),
+                                            const SizedBox(height: 6),
+                                            Text(
+                                              cat.name,
+                                              textAlign: TextAlign.center,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: GoogleFonts.inter(
+                                                fontSize: 10.5,
+                                                height: 1.15,
+                                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                                                color: const Color(0xFF1E293B),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      if (isSelected)
+                                        Positioned(
+                                          top: 5,
+                                          right: 5,
+                                          child: Icon(
+                                            Icons.check_circle_rounded,
+                                            color: cat.color,
+                                            size: 16,
+                                          ),
+                                        ),
+                                    ],
                                   ),
-                                ),
-                              ),
-                            ],
-                          ),
+                                );
+                              },
+                            );
+                          },
                         ),
-                      );
-                    },
+                      ),
+                      if (pages.length > 1) ...[
+                        const SizedBox(height: 10),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(pages.length, (i) {
+                            final active = i == safePage;
+                            return AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              width: active ? 20 : 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: active ? const Color(0xFF0066FF) : const Color(0xFFCBD5E1),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                            );
+                          }),
+                        ),
+                      ],
+                    ],
                   );
                 },
                 loading: () => const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator())),
                 error: (_, __) => const Text('Gagal memuat kategori'),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
 
-              // ==================== 4. TANGGAL & KETERANGAN ====================
-              Text(
-                'TANGGAL & KETERANGAN',
-                style: GoogleFonts.plusJakartaSans(
-                  color: AppTheme.textMuted,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.8,
-                ),
+              // ==================== 5. TANGGAL & KETERANGAN ====================
+              Row(
+                children: [
+                  const Icon(Icons.calendar_today_rounded, color: Color(0xFF0066FF), size: 16),
+                  const SizedBox(width: 7),
+                  Text(
+                    'Tanggal & Keterangan',
+                    style: GoogleFonts.inter(
+                      color: const Color(0xFF0F172A),
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 8),
 
-              GlassCard(
-                padding: const EdgeInsets.all(16),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.94),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white, width: 1.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.045),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
                 child: Column(
                   children: [
-                    // Date Selector
                     InkWell(
                       onTap: () async {
                         final picked = await DatePickerModal.show(
@@ -452,99 +692,90 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                           setState(() => _selectedDate = picked);
                         }
                       },
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppTheme.borderLight),
+                          color: const Color(0xFFF8FAFF),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.calendar_today_rounded, color: AppTheme.bluePrimary, size: 18),
+                                const Icon(Icons.calendar_today_rounded, color: Color(0xFF0066FF), size: 17),
                                 const SizedBox(width: 10),
                                 Text(
                                   AppDateFormatter.formatFull(_selectedDate),
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontWeight: FontWeight.bold,
+                                  style: GoogleFonts.inter(
+                                    fontWeight: FontWeight.w700,
                                     fontSize: 13,
-                                    color: AppTheme.textDark,
+                                    color: const Color(0xFF0F172A),
                                   ),
                                 ),
                               ],
                             ),
-                            const Icon(Icons.chevron_right_rounded, color: AppTheme.textMuted, size: 18),
+                            const Icon(Icons.chevron_right_rounded, color: Color(0xFF64748B), size: 18),
                           ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
-
-                    // Notes Input
+                    const SizedBox(height: 10),
                     TextField(
                       controller: _noteController,
-                      style: GoogleFonts.plusJakartaSans(color: AppTheme.textDark, fontSize: 13),
+                      style: GoogleFonts.inter(color: const Color(0xFF0F172A), fontSize: 13),
                       decoration: InputDecoration(
-                        hintText: 'Keterangan / Catatan (opsional)',
-                        hintStyle: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
+                        hintText: 'Keterangan (opsional)...',
+                        hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12.5),
                         filled: true,
-                        fillColor: const Color(0xFFF8FAFC),
-                        prefixIcon: const Icon(Icons.edit_note_rounded, color: AppTheme.textMuted, size: 20),
+                        fillColor: const Color(0xFFF8FAFF),
+                        prefixIcon: const Icon(Icons.edit_outlined, color: Color(0xFF64748B), size: 19),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.borderLight)),
-                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.borderLight)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 18),
 
-              // ==================== 5. TOMBOL AKSI SIMETRIS ====================
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 48,
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppTheme.textDark,
-                          side: const BorderSide(color: AppTheme.borderLight, width: 1.2),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        ),
-                        child: Text(
-                          'Batal',
-                          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 13),
-                        ),
-                      ),
-                    ),
+              // ==================== 6. TOMBOL SIMPAN UTAMA ====================
+              Container(
+                height: 52,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: isIncome
+                        ? const [Color(0xFF10B981), Color(0xFF059669)]
+                        : const [Color(0xFF3B82F6), Color(0xFF0066FF)],
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: SizedBox(
-                      height: 48,
-                      child: ElevatedButton.icon(
-                        onPressed: _submit,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryColor,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        ),
-                        icon: const Icon(Icons.check_rounded, size: 18),
-                        label: Text(
-                          isIncome ? 'Simpan Top Up' : 'Simpan Bayar',
-                          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 13),
-                        ),
-                      ),
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: (isIncome ? const Color(0xFF10B981) : const Color(0xFF0066FF)).withValues(alpha: 0.30),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
                     ),
+                  ],
+                ),
+                child: ElevatedButton.icon(
+                  onPressed: _submit,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                   ),
-                ],
+                  icon: const Icon(Icons.check_circle_rounded, size: 20),
+                  label: Text(
+                    isIncome ? 'Simpan Pemasukan' : 'Simpan Pengeluaran',
+                    style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 14.5),
+                  ),
+                ),
               ),
             ],
           ),
