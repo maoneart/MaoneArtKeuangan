@@ -400,7 +400,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final savedKey = ref.watch(geminiApiKeyProvider);
     final hasSavedKey = savedKey.trim().isNotEmpty;
     final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
-    final bottomPadding = MediaQuery.of(context).padding.bottom + (isLandscape ? 20 : 28);
+    final bottomPadding = MediaQuery.of(context).padding.bottom + (isLandscape ? 20 : 104);
 
     if (!_isInitialized && savedKey.isNotEmpty) {
       _apiKeyController.text = savedKey;

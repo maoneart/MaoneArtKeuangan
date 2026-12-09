@@ -90,14 +90,19 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const AddTransactionScreen()),
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).orientation == Orientation.landscape ? 0 : 82,
         ),
-        backgroundColor: AppTheme.bluePrimary,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_rounded, size: 20),
-        label: Text('Catat Transaksi', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 13)),
+        child: FloatingActionButton.extended(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const AddTransactionScreen()),
+          ),
+          backgroundColor: AppTheme.bluePrimary,
+          foregroundColor: Colors.white,
+          icon: const Icon(Icons.add_rounded, size: 20),
+          label: Text('Catat Transaksi', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 13)),
+        ),
       ),
       body: SafeArea(
         child: Column(
@@ -166,7 +171,8 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                     );
                   }
 
-                  final bottomPadding = MediaQuery.of(context).padding.bottom + 28;
+                  final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+                  final bottomPadding = MediaQuery.of(context).padding.bottom + (isLandscape ? 28 : 148);
                   return ListView.separated(
                     padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
                     itemCount: txs.length,

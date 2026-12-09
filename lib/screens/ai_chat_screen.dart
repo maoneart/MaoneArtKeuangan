@@ -354,7 +354,14 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
 
             // Input Bar
             Container(
-              padding: EdgeInsets.fromLTRB(16, 8, 16, bottomInset > 0 ? bottomInset + 8 : bottomSafe + 16),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                8,
+                16,
+                bottomInset > 0
+                    ? bottomInset + 8
+                    : bottomSafe + (MediaQuery.of(context).orientation == Orientation.landscape ? 16 : 92),
+              ),
               decoration: const BoxDecoration(
                 color: AppTheme.cardBg,
                 border: Border(top: BorderSide(color: AppTheme.borderLight)),

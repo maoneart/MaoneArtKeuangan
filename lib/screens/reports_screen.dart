@@ -35,7 +35,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       periodLabel = AppDateFormatter.formatMonthYear(monthDate);
     }
 
-    final bottomPadding = MediaQuery.of(context).padding.bottom + 28;
+    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final bottomPadding = MediaQuery.of(context).padding.bottom + (isLandscape ? 28 : 104);
 
     return Scaffold(
       backgroundColor: AppTheme.bgApp,
