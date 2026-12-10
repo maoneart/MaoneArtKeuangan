@@ -3,6 +3,7 @@ import '../models/category_model.dart';
 import '../models/transaction_model.dart';
 import '../models/debt_model.dart';
 import '../models/saving_model.dart';
+import '../models/credit_model.dart';
 import '../models/financial_summary.dart';
 import '../services/database_helper.dart';
 import '../services/gemini_service.dart';
@@ -61,6 +62,12 @@ final debtsProvider = FutureProvider<List<DebtModel>>((ref) async {
 final savingsProvider = FutureProvider<List<SavingModel>>((ref) async {
   final db = ref.watch(databaseProvider);
   return await db.getSavings();
+});
+
+// 6. Paylater & Kartu Kredit Provider
+final creditsProvider = FutureProvider<List<CreditModel>>((ref) async {
+  final db = ref.watch(databaseProvider);
+  return await db.getCredits();
 });
 
 // Notifier untuk memicu refresh data global
@@ -379,7 +386,77 @@ class FinancialController extends StateNotifier<AsyncValue<void>> {
     ref.invalidate(financialSummaryProvider);
     ref.invalidate(debtsProvider);
     ref.invalidate(savingsProvider);
+    ref.invalidate(creditsProvider);
     ref.invalidate(categoriesProvider);
+  }
+
+  Future<void> addCredit(CreditModel credit) async {
+    final db = ref.read(databaseProvider);
+    await db.insertCredit(credit);
+    _refreshAll();
+  }
+
+  Future<void> useCreditLimit({
+    required int idKredit,
+    required double jumlah,
+    required String tanggal,
+    String? keterangan,
+  }) async {
+    final db = ref.read(databaseProvider);
+    await db.useCreditLimit(
+      idKredit: idKredit,
+      jumlah: jumlah,
+      tanggal: tanggal,
+      keterangan: keterangan,
+    );
+    _refreshAll();
+  }
+
+  Future<void> payCreditBill({
+    required int idKredit,
+    required double jumlah,
+    required String tanggal,
+    String? keterangan,
+    bool catatTransaksi = true,
+  }) async {
+    final db = ref.read(databaseProvider);
+    await db.payCreditBill(
+      idKredit: idKredit,
+      jumlah: jumlah,
+      tanggal: tanggal,
+      keterangan: keterangan,
+      catatTransaksi: catatTransaksi,
+    );
+    _refreshAll();
+    if (catatTransaksi) {
+      _autoSyncToPhpMyAdmin();
+    }
+  }
+
+  Future<void> updateCreditLimit({
+    required int idKredit,
+    required String namaAkun,
+    required String tipe,
+    required double totalLimitBaru,
+    required int jatuhTempoHari,
+    String? keterangan,
+  }) async {
+    final db = ref.read(databaseProvider);
+    await db.updateCreditLimit(
+      idKredit: idKredit,
+      namaAkun: namaAkun,
+      tipe: tipe,
+      totalLimitBaru: totalLimitBaru,
+      jatuhTempoHari: jatuhTempoHari,
+      keterangan: keterangan,
+    );
+    _refreshAll();
+  }
+
+  Future<void> deleteCredit(int idKredit) async {
+    final db = ref.read(databaseProvider);
+    await db.deleteCredit(idKredit);
+    _refreshAll();
   }
 
   Future<void> resetAllData() async {

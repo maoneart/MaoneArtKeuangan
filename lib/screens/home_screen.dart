@@ -12,6 +12,7 @@ import 'add_transaction_screen.dart';
 import 'category_management_screen.dart';
 import 'debts_screen.dart';
 import 'savings_screen.dart';
+import 'credits_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   final Function(int) onNavigateTab;
@@ -61,6 +62,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final summaryAsync = ref.watch(financialSummaryProvider);
     final transactionsAsync = ref.watch(transactionsProvider);
     final categoriesAsync = ref.watch(categoriesProvider);
+    final creditsAsync = ref.watch(creditsProvider);
     final currentMonth = ref.watch(selectedMonthProvider);
 
     String periodLabel = 'Semua Periode';
@@ -434,7 +436,107 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 16),
+
+                // ==================== 3B. PAYLATER & KARTU KREDIT CARD ====================
+                creditsAsync.when(
+                  data: (credits) {
+                    final totLimit = credits.fold<double>(0.0, (s, c) => s + c.totalLimit);
+                    final totTerpakai = credits.fold<double>(0.0, (s, c) => s + c.limitTerpakai);
+                    final totSisa = (totLimit - totTerpakai).clamp(0.0, double.infinity);
+
+                    return InkWell(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const CreditsScreen()),
+                      ),
+                      borderRadius: BorderRadius.circular(18),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFEFF6FF),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Icon(Icons.credit_card_rounded, color: Color(0xFF0066FF), size: 22),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Paylater & Kartu Kredit',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: const Color(0xFF0F172A),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    credits.isNotEmpty
+                                        ? '${credits.length} Akun • Terpakai ${CurrencyFormatter.formatRupiah(totTerpakai)}'
+                                        : 'Kelola limit, pemakaian & bayar tagihan',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xFF64748B),
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (credits.isNotEmpty)
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    'SISA LIMIT',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(0xFF64748B),
+                                    ),
+                                  ),
+                                  Text(
+                                    _hideBalance ? 'Rp ••••••' : CurrencyFormatter.formatRupiah(totSisa),
+                                    style: GoogleFonts.inter(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w800,
+                                      color: const Color(0xFF059669),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            else
+                              const Icon(Icons.chevron_right_rounded, color: Color(0xFF94A3B8)),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                  loading: () => const SizedBox.shrink(),
+                  error: (_, __) => const SizedBox.shrink(),
+                ),
+                const SizedBox(height: 18),
 
                 // ==================== 4. APP FEATURES GRID ====================
                 Row(

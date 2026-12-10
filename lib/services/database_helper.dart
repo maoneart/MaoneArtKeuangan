@@ -4,6 +4,7 @@ import '../models/category_model.dart';
 import '../models/transaction_model.dart';
 import '../models/debt_model.dart';
 import '../models/saving_model.dart';
+import '../models/credit_model.dart';
 import '../models/financial_summary.dart';
 
 class DatabaseHelper {
@@ -43,6 +44,35 @@ class DatabaseHelper {
       if (!cols.contains('cicilan_per_bulan')) {
         await db.execute("ALTER TABLE hutang ADD COLUMN cicilan_per_bulan REAL DEFAULT 0.0");
       }
+
+      // Pastikan tabel kredit_paylater & riwayat_kredit tersedia untuk user upgrade
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS kredit_paylater (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          nama_akun TEXT NOT NULL,
+          tipe TEXT NOT NULL DEFAULT 'paylater',
+          total_limit REAL NOT NULL DEFAULT 0.0,
+          limit_terpakai REAL NOT NULL DEFAULT 0.0,
+          jatuh_tempo_hari INTEGER DEFAULT 0,
+          keterangan TEXT,
+          created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS riwayat_kredit (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          id_kredit INTEGER NOT NULL,
+          tipe_aksi TEXT NOT NULL,
+          jumlah REAL NOT NULL DEFAULT 0.0,
+          limit_sebelum REAL,
+          limit_sesudah REAL,
+          tanggal TEXT NOT NULL,
+          keterangan TEXT,
+          created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY (id_kredit) REFERENCES kredit_paylater (id) ON DELETE CASCADE
+        )
+      ''');
 
       // Bersihkan transaksi duplikat otomatis saat aplikasi dibuka
       await db.rawDelete('''
@@ -140,6 +170,36 @@ class DatabaseHelper {
         keterangan TEXT,
         created_at TEXT DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (id_tabungan) REFERENCES tabungan (id) ON DELETE CASCADE
+      )
+    ''');
+
+    // 7. Tabel Paylater & Kartu Kredit
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS kredit_paylater (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nama_akun TEXT NOT NULL,
+        tipe TEXT NOT NULL DEFAULT 'paylater',
+        total_limit REAL NOT NULL DEFAULT 0.0,
+        limit_terpakai REAL NOT NULL DEFAULT 0.0,
+        jatuh_tempo_hari INTEGER DEFAULT 0,
+        keterangan TEXT,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+      )
+    ''');
+
+    // 8. Tabel Riwayat Paylater & Kartu Kredit
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS riwayat_kredit (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id_kredit INTEGER NOT NULL,
+        tipe_aksi TEXT NOT NULL,
+        jumlah REAL NOT NULL DEFAULT 0.0,
+        limit_sebelum REAL,
+        limit_sesudah REAL,
+        tanggal TEXT NOT NULL,
+        keterangan TEXT,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (id_kredit) REFERENCES kredit_paylater (id) ON DELETE CASCADE
       )
     ''');
 
@@ -809,5 +869,206 @@ class DatabaseHelper {
         }
       }
     });
+  }
+
+  // ==================== PAYLATER & KARTU KREDIT ====================
+
+  Future<List<CreditModel>> getCredits({String? tipe}) async {
+    final db = await database;
+    final rows = await db.query(
+      'kredit_paylater',
+      where: (tipe != null && tipe != 'all') ? 'tipe = ?' : null,
+      whereArgs: (tipe != null && tipe != 'all') ? [tipe] : null,
+      orderBy: 'tipe ASC, id DESC',
+    );
+    return rows.map((e) => CreditModel.fromMap(e)).toList();
+  }
+
+  Future<int> insertCredit(CreditModel credit) async {
+    final db = await database;
+    return await db.transaction((txn) async {
+      final newId = await txn.insert('kredit_paylater', credit.toMap());
+      if (credit.limitTerpakai > 0) {
+        await txn.insert('riwayat_kredit', {
+          'id_kredit': newId,
+          'tipe_aksi': 'pakai',
+          'jumlah': credit.limitTerpakai,
+          'limit_sebelum': credit.totalLimit,
+          'limit_sesudah': credit.totalLimit,
+          'tanggal': DateTime.now().toIso8601String().substring(0, 10),
+          'keterangan': 'Pemakaian awal saat pendaftaran akun',
+        });
+      }
+      return newId;
+    });
+  }
+
+  Future<void> useCreditLimit({
+    required int idKredit,
+    required double jumlah,
+    required String tanggal,
+    String? keterangan,
+  }) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final rows = await txn.query('kredit_paylater', where: 'id = ?', whereArgs: [idKredit]);
+      if (rows.isEmpty) throw Exception('Akun tidak ditemukan');
+      final akun = CreditModel.fromMap(rows.first);
+      if (jumlah > akun.sisaLimit) {
+        throw Exception('Pemakaian melebihi sisa limit tersedia');
+      }
+
+      await txn.update(
+        'kredit_paylater',
+        {'limit_terpakai': akun.limitTerpakai + jumlah},
+        where: 'id = ?',
+        whereArgs: [idKredit],
+      );
+
+      await txn.insert('riwayat_kredit', {
+        'id_kredit': idKredit,
+        'tipe_aksi': 'pakai',
+        'jumlah': jumlah,
+        'limit_sebelum': akun.totalLimit,
+        'limit_sesudah': akun.totalLimit,
+        'tanggal': tanggal,
+        'keterangan': (keterangan == null || keterangan.trim().isEmpty) ? 'Pemakaian Limit' : keterangan.trim(),
+      });
+    });
+  }
+
+  Future<void> payCreditBill({
+    required int idKredit,
+    required double jumlah,
+    required String tanggal,
+    String? keterangan,
+    bool catatTransaksi = true,
+  }) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final rows = await txn.query('kredit_paylater', where: 'id = ?', whereArgs: [idKredit]);
+      if (rows.isEmpty) throw Exception('Akun tidak ditemukan');
+      final akun = CreditModel.fromMap(rows.first);
+
+      if (jumlah > akun.limitTerpakai) {
+        throw Exception('Nominal bayar melebihi tagihan terpakai');
+      }
+
+      if (catatTransaksi) {
+        final inRows = await txn.rawQuery("SELECT COALESCE(SUM(jumlah), 0) as total FROM transaksi WHERE tipe = 'pemasukan'");
+        final outRows = await txn.rawQuery("SELECT COALESCE(SUM(jumlah), 0) as total FROM transaksi WHERE tipe = 'pengeluaran'");
+        final saldoKas = ((inRows.first['total'] as num?)?.toDouble() ?? 0.0) -
+            ((outRows.first['total'] as num?)?.toDouble() ?? 0.0);
+
+        if (jumlah > saldoKas) {
+          throw Exception('Saldo kas tidak mencukupi untuk pembayaran ini');
+        }
+
+        final catRows = await txn.rawQuery(
+          "SELECT id FROM kategori WHERE tipe = 'pengeluaran' AND (nama_kategori LIKE '%Tagihan%' OR nama_kategori LIKE '%Lain%') ORDER BY id ASC LIMIT 1",
+        );
+        final fallbackCatRows = catRows.isEmpty
+            ? await txn.rawQuery("SELECT id FROM kategori WHERE tipe = 'pengeluaran' ORDER BY id ASC LIMIT 1")
+            : catRows;
+        final catId = fallbackCatRows.isNotEmpty ? (fallbackCatRows.first['id'] as int) : 8;
+
+        final label = akun.isKartuKredit ? 'Kartu Kredit' : 'Paylater';
+        final ketTx = 'Bayar $label (${akun.namaAkun}): ${(keterangan == null || keterangan.trim().isEmpty) ? 'Pembayaran Tagihan' : keterangan.trim()}';
+
+        await txn.insert('transaksi', {
+          'tanggal': tanggal,
+          'tipe': 'pengeluaran',
+          'id_kategori': catId,
+          'jumlah': jumlah,
+          'keterangan': ketTx,
+        });
+      }
+
+      final newTerpakai = (akun.limitTerpakai - jumlah).clamp(0.0, double.infinity);
+      await txn.update(
+        'kredit_paylater',
+        {'limit_terpakai': newTerpakai},
+        where: 'id = ?',
+        whereArgs: [idKredit],
+      );
+
+      await txn.insert('riwayat_kredit', {
+        'id_kredit': idKredit,
+        'tipe_aksi': 'bayar',
+        'jumlah': jumlah,
+        'limit_sebelum': akun.totalLimit,
+        'limit_sesudah': akun.totalLimit,
+        'tanggal': tanggal,
+        'keterangan': (keterangan == null || keterangan.trim().isEmpty) ? 'Pembayaran Tagihan' : keterangan.trim(),
+      });
+    });
+  }
+
+  Future<void> updateCreditLimit({
+    required int idKredit,
+    required String namaAkun,
+    required String tipe,
+    required double totalLimitBaru,
+    required int jatuhTempoHari,
+    String? keterangan,
+  }) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final rows = await txn.query('kredit_paylater', where: 'id = ?', whereArgs: [idKredit]);
+      if (rows.isEmpty) throw Exception('Akun tidak ditemukan');
+      final akun = CreditModel.fromMap(rows.first);
+
+      if (totalLimitBaru < akun.limitTerpakai) {
+        throw Exception('Total limit baru tidak boleh lebih kecil dari nominal terpakai');
+      }
+
+      await txn.update(
+        'kredit_paylater',
+        {
+          'nama_akun': namaAkun.trim(),
+          'tipe': tipe,
+          'total_limit': totalLimitBaru,
+          'jatuh_tempo_hari': jatuhTempoHari,
+          'keterangan': keterangan?.trim(),
+        },
+        where: 'id = ?',
+        whereArgs: [idKredit],
+      );
+
+      if ((totalLimitBaru - akun.totalLimit).abs() > 0.01) {
+        final diff = (totalLimitBaru - akun.totalLimit).abs();
+        final ket = totalLimitBaru > akun.totalLimit
+            ? 'Kenaikan limit menjadi ${totalLimitBaru.toStringAsFixed(0)}'
+            : 'Penurunan limit menjadi ${totalLimitBaru.toStringAsFixed(0)}';
+        await txn.insert('riwayat_kredit', {
+          'id_kredit': idKredit,
+          'tipe_aksi': 'edit_limit',
+          'jumlah': diff,
+          'limit_sebelum': akun.totalLimit,
+          'limit_sesudah': totalLimitBaru,
+          'tanggal': DateTime.now().toIso8601String().substring(0, 10),
+          'keterangan': ket,
+        });
+      }
+    });
+  }
+
+  Future<void> deleteCredit(int idKredit) async {
+    final db = await database;
+    await db.delete('riwayat_kredit', where: 'id_kredit = ?', whereArgs: [idKredit]);
+    await db.delete('kredit_paylater', where: 'id = ?', whereArgs: [idKredit]);
+  }
+
+  Future<List<CreditHistoryModel>> getCreditHistory({int? idKredit}) async {
+    final db = await database;
+    final rows = await db.rawQuery('''
+      SELECT r.*, k.nama_akun
+      FROM riwayat_kredit r
+      JOIN kredit_paylater k ON r.id_kredit = k.id
+      ${idKredit != null ? 'WHERE r.id_kredit = ?' : ''}
+      ORDER BY r.tanggal DESC, r.id DESC
+      LIMIT 100
+    ''', idKredit != null ? [idKredit] : null);
+    return rows.map((e) => CreditHistoryModel.fromMap(e)).toList();
   }
 }
