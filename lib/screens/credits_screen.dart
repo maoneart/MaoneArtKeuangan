@@ -1,4 +1,4 @@
-import 'dart:ui';
+import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,11 +20,11 @@ class CreditsScreen extends ConsumerStatefulWidget {
 class _CreditsScreenState extends ConsumerState<CreditsScreen> {
   String _filterType = 'all'; // 'all', 'paylater', 'kartu_kredit'
 
-  static const Color _iosBlue = Color(0xFF007AFF);
-  static const Color _iosGreen = Color(0xFF34C759);
-  static const Color _iosRed = Color(0xFFFF3B30);
-  static const Color _iosOrange = Color(0xFFFF9500);
-  static const Color _iosGroupedBg = Color(0xFFF2F2F7);
+  static const Color _iosBlue = Color(0xFF0066FF);
+  static const Color _iosGreen = Color(0xFF10B981);
+  static const Color _iosRed = Color(0xFFE11D48);
+  static const Color _iosOrange = Color(0xFFF59E0B);
+  static const Color _iosGroupedBg = Color(0xFFF2F5FA);
 
   void _showSnack(String message, {bool isError = false}) {
     if (!mounted) return;
@@ -51,129 +51,139 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
     final bottomPad = media.viewPadding.bottom > 0 ? media.viewPadding.bottom : media.padding.bottom;
 
     return Scaffold(
-      backgroundColor: _iosGroupedBg,
+      backgroundColor: const Color(0xFFEEF4FC),
       body: IosMeshBackground(
         child: Column(
           children: [
-            // Frosted iOS Navigation Bar
-            ClipRect(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                child: Container(
-                  padding: EdgeInsets.fromLTRB(16, topPad + 8, 16, 14),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.78),
-                    border: Border(
-                      bottom: BorderSide(
-                        color: Colors.black.withValues(alpha: 0.06),
-                        width: 0.8,
-                      ),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            // Header over Bg aplikasi.png (matching Contoh kredit.png)
+            Padding(
+              padding: EdgeInsets.fromLTRB(16, topPad + 10, 16, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Row(
-                        children: [
-                          GestureDetector(
-                            onTap: () => Navigator.of(context).pop(),
-                            child: Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: _iosGroupedBg,
-                                shape: BoxShape.circle,
+                      GestureDetector(
+                        onTap: () => Navigator.of(context).pop(),
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.78),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 1.2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.05),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
                               ),
-                              child: const Icon(CupertinoIcons.back, color: _iosBlue, size: 20),
-                            ),
+                            ],
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Wallet & Kredit',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w800,
-                                    color: const Color(0xFF1C1C1E),
-                                    letterSpacing: -0.5,
-                                  ),
-                                ),
-                                Text(
-                                  'Paylater & Kartu Kredit',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 11.5,
-                                    color: const Color(0xFF8E8E93),
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: () => _openHistorySheet(),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-                              decoration: BoxDecoration(
-                                color: _iosGroupedBg,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(CupertinoIcons.clock, size: 15, color: Color(0xFF1C1C1E)),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    'Mutasi',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF1C1C1E),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          GestureDetector(
-                            onTap: _openAddModal,
-                            child: Container(
-                              width: 36,
-                              height: 36,
-                              decoration: const BoxDecoration(
-                                color: _iosBlue,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(CupertinoIcons.add, color: Colors.white, size: 20),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      // Apple-style Segmented Control
-                      Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE5E5EA),
-                          borderRadius: BorderRadius.circular(11),
+                          child: const Icon(CupertinoIcons.back, color: Color(0xFF0F172A), size: 20),
                         ),
-                        child: Row(
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildSegmentedItem('Semua', 'all'),
-                            _buildSegmentedItem('Paylater', 'paylater'),
-                            _buildSegmentedItem('Kartu Kredit', 'kartu_kredit'),
+                            Text(
+                              'Paylater & Kartu Kredit',
+                              style: GoogleFonts.inter(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: const Color(0xFF0F172A),
+                                letterSpacing: -0.4,
+                                height: 1.15,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Pantau limit, pemakaian, tagihan & kenaikan limit',
+                              style: GoogleFonts.inter(
+                                fontSize: 11,
+                                color: const Color(0xFF475569),
+                                fontWeight: FontWeight.w500,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: () => _openHistorySheet(),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: Colors.white, width: 1.2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.04),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.history_rounded, size: 16, color: Color(0xFF0F172A)),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Mutasi',
+                                style: GoogleFonts.inter(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFF0F172A),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: _openAddModal,
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: _iosBlue,
+                            borderRadius: BorderRadius.circular(13),
+                            boxShadow: [
+                              BoxShadow(
+                                color: _iosBlue.withValues(alpha: 0.28),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(Icons.add_rounded, color: Colors.white, size: 24),
                         ),
                       ),
                     ],
                   ),
-                ),
+                  const SizedBox(height: 14),
+                  // 3 Separate Pill Tabs (Semua, Paylater, Kartu Kredit)
+                  Row(
+                    children: [
+                      _buildPillTab('Semua', 'all'),
+                      const SizedBox(width: 8),
+                      _buildPillTab('Paylater', 'paylater'),
+                      const SizedBox(width: 8),
+                      _buildPillTab('Kartu Kredit', 'kartu_kredit'),
+                    ],
+                  ),
+                ],
               ),
             ),
 
-            // Content
+            // Body Content
             Expanded(
               child: creditsAsync.when(
                 data: (allItems) {
@@ -184,138 +194,186 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                   final totalLimit = allItems.fold<double>(0.0, (sum, e) => sum + e.totalLimit);
                   final totalTerpakai = allItems.fold<double>(0.0, (sum, e) => sum + e.limitTerpakai);
                   final totalSisa = (totalLimit - totalTerpakai).clamp(0.0, double.infinity);
-                  final overallPct = totalLimit > 0 ? ((totalTerpakai / totalLimit) * 100).round().clamp(0, 100) : 0;
 
                   return ListView(
-                    padding: EdgeInsets.fromLTRB(16, 16, 16, bottomPad + 28),
+                    padding: EdgeInsets.fromLTRB(16, 6, 16, bottomPad + 28),
                     children: [
-                      // Apple Titanium Wallet Hero Card
+                      // Hero Stacked Wallet Card using assets/images/bg_kredit_paylater.png (Responsive, zero stretch)
                       Container(
-                        padding: const EdgeInsets.all(20),
+                        constraints: const BoxConstraints(minHeight: 196),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(24),
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Color(0xFF1C1C1E),
-                              Color(0xFF2C2C2E),
-                              Color(0xFF141416),
-                            ],
-                          ),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.14),
-                            width: 1,
-                          ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.22),
+                              color: const Color(0xFF0F172A).withValues(alpha: 0.20),
                               blurRadius: 22,
                               offset: const Offset(0, 10),
                             ),
                           ],
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(24),
+                          child: Stack(
+                            children: [
+                              Positioned.fill(
+                                child: Image.asset(
+                                  'assets/images/bg_kredit_paylater.png',
+                                  fit: BoxFit.cover,
+                                  alignment: Alignment.topCenter,
+                                  errorBuilder: (_, __, ___) => Container(
+                                    decoration: const BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [Color(0xFF141B38), Color(0xFF1E2952)],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(22, 42, 22, 18),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    const Icon(CupertinoIcons.creditcard_fill, color: Colors.white70, size: 16),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      'SISA LIMIT TERSEDIA',
-                                      style: GoogleFonts.inter(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.white60,
-                                        letterSpacing: 0.8,
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(
+                                              'TOTAL SISA LIMIT TERSEDIA',
+                                              style: GoogleFonts.inter(
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.w700,
+                                                color: Colors.white.withValues(alpha: 0.78),
+                                                letterSpacing: 0.7,
+                                              ),
+                                            ),
+                                            Transform.rotate(
+                                              angle: math.pi / 2,
+                                              child: Icon(
+                                                Icons.wifi_rounded,
+                                                color: Colors.white.withValues(alpha: 0.85),
+                                                size: 20,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          CurrencyFormatter.formatRupiah(totalSisa),
+                                          style: GoogleFonts.inter(
+                                            fontSize: 28,
+                                            fontWeight: FontWeight.w800,
+                                            color: Colors.white,
+                                            letterSpacing: -0.6,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 16),
+                                    Container(
+                                      padding: const EdgeInsets.only(top: 12),
+                                      decoration: BoxDecoration(
+                                        border: Border(
+                                          top: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Row(
+                                              children: [
+                                                const Icon(Icons.layers_outlined, size: 18, color: Color(0xFF7DD3FC)),
+                                                const SizedBox(width: 8),
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: [
+                                                      Text(
+                                                        'Total Limit Gabungan',
+                                                        style: GoogleFonts.inter(fontSize: 10.5, color: Colors.white70),
+                                                        maxLines: 1,
+                                                        overflow: TextOverflow.ellipsis,
+                                                      ),
+                                                      const SizedBox(height: 2),
+                                                      Text(
+                                                        CurrencyFormatter.formatRupiah(totalLimit),
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 13.5,
+                                                          fontWeight: FontWeight.w800,
+                                                          color: const Color(0xFF7DD3FC),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          Container(
+                                            width: 1,
+                                            height: 30,
+                                            margin: const EdgeInsets.symmetric(horizontal: 10),
+                                            color: Colors.white.withValues(alpha: 0.18),
+                                          ),
+                                          Expanded(
+                                            child: Row(
+                                              children: [
+                                                const Icon(Icons.account_balance_wallet_outlined, size: 18, color: Color(0xFFFDA4AF)),
+                                                const SizedBox(width: 8),
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: [
+                                                      Text(
+                                                        'Total Terpakai (Tagihan)',
+                                                        style: GoogleFonts.inter(fontSize: 10.5, color: Colors.white70),
+                                                        maxLines: 1,
+                                                        overflow: TextOverflow.ellipsis,
+                                                      ),
+                                                      const SizedBox(height: 2),
+                                                      Text(
+                                                        CurrencyFormatter.formatRupiah(totalTerpakai),
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 13.5,
+                                                          fontWeight: FontWeight.w800,
+                                                          color: const Color(0xFFFDA4AF),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],
                                 ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.12),
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                  child: Text(
-                                    'Terpakai $overallPct%',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              CurrencyFormatter.formatRupiah(totalSisa),
-                              style: GoogleFonts.inter(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                                letterSpacing: -0.8,
                               ),
-                            ),
-                            const SizedBox(height: 16),
-                            Container(
-                              padding: const EdgeInsets.only(top: 14),
-                              decoration: BoxDecoration(
-                                border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.10))),
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text('Total Limit', style: GoogleFonts.inter(fontSize: 11, color: Colors.white54)),
-                                        const SizedBox(height: 3),
-                                        Text(
-                                          CurrencyFormatter.formatRupiah(totalLimit),
-                                          style: GoogleFonts.inter(fontSize: 13.5, fontWeight: FontWeight.w700, color: const Color(0xFF64D2FF)),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text('Total Tagihan', style: GoogleFonts.inter(fontSize: 11, color: Colors.white54)),
-                                        const SizedBox(height: 3),
-                                        Text(
-                                          CurrencyFormatter.formatRupiah(totalTerpakai),
-                                          style: GoogleFonts.inter(fontSize: 13.5, fontWeight: FontWeight.w700, color: const Color(0xFFFF6961)),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 16),
 
                       if (items.isEmpty)
                         Container(
                           padding: const EdgeInsets.symmetric(vertical: 42, horizontal: 24),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: Colors.white.withValues(alpha: 0.90),
                             borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: Colors.white, width: 1.5),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.04),
-                                blurRadius: 14,
-                                offset: const Offset(0, 4),
+                                color: const Color(0xFF0F172A).withValues(alpha: 0.045),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
                               ),
                             ],
                           ),
@@ -328,18 +386,18 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                                   color: _iosGroupedBg,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(CupertinoIcons.creditcard, size: 28, color: Color(0xFF8E8E93)),
+                                child: const Icon(CupertinoIcons.creditcard, size: 28, color: Color(0xFF64748B)),
                               ),
                               const SizedBox(height: 12),
                               Text(
                                 'Belum Ada Kartu atau Paylater',
-                                style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w700, color: const Color(0xFF1C1C1E)),
+                                style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w700, color: const Color(0xFF0F172A)),
                                 textAlign: TextAlign.center,
                               ),
                               const SizedBox(height: 6),
                               Text(
                                 'Tambahkan limit kartu kredit atau paylater Anda untuk memantau sisa limit & pembayaran.',
-                                style: GoogleFonts.inter(fontSize: 12.5, color: const Color(0xFF8E8E93)),
+                                style: GoogleFonts.inter(fontSize: 12.5, color: const Color(0xFF64748B)),
                                 textAlign: TextAlign.center,
                               ),
                               const SizedBox(height: 18),
@@ -357,7 +415,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                           ),
                         )
                       else
-                        ...items.map((item) => _buildIosCreditCard(item)),
+                        ...items.map((item) => _buildCreditCard(item)),
                     ],
                   );
                 },
@@ -371,34 +429,38 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
     );
   }
 
-  Widget _buildSegmentedItem(String label, String value) {
+  Widget _buildPillTab(String label, String value) {
     final active = _filterType == value;
     return Expanded(
       child: GestureDetector(
         onTap: () => setState(() => _filterType = value),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 7),
+          padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: active ? Colors.white : Colors.transparent,
-            borderRadius: BorderRadius.circular(9),
-            boxShadow: active
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
+            color: active ? _iosBlue : Colors.white.withValues(alpha: 0.72),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: active ? _iosBlue : Colors.white,
+              width: 1.2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: active
+                    ? _iosBlue.withValues(alpha: 0.24)
+                    : Colors.black.withValues(alpha: 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
           alignment: Alignment.center,
           child: Text(
             label,
             style: GoogleFonts.inter(
-              fontSize: 12,
-              fontWeight: active ? FontWeight.w700 : FontWeight.w600,
-              color: active ? const Color(0xFF1C1C1E) : const Color(0xFF636366),
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: active ? Colors.white : const Color(0xFF334155),
             ),
           ),
         ),
@@ -406,7 +468,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
     );
   }
 
-  Widget _buildIosCreditCard(CreditModel item) {
+  Widget _buildCreditCard(CreditModel item) {
     final ratio = item.usageRatio;
     final pct = (ratio * 100).round();
     final barColor = pct >= 80 ? _iosRed : (pct >= 50 ? _iosOrange : _iosGreen);
@@ -414,16 +476,16 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
+        color: Colors.white.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white, width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
+            color: const Color(0xFF0F172A).withValues(alpha: 0.055),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -441,8 +503,8 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: isCc
-                        ? const [Color(0xFF1C1C1E), Color(0xFF3A3A3C)]
-                        : const [Color(0xFF007AFF), Color(0xFF34AADC)],
+                        ? const [Color(0xFF0052D4), Color(0xFF0072FF)]
+                        : const [Color(0xFF059669), Color(0xFF10B981)],
                   ),
                   borderRadius: BorderRadius.circular(13),
                 ),
@@ -460,19 +522,19 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                     Text(
                       item.namaAkun,
                       style: GoogleFonts.inter(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF1C1C1E),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF0F172A),
                         letterSpacing: -0.3,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 4),
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                           decoration: BoxDecoration(
-                            color: isCc ? const Color(0xFFE5E5EA) : const Color(0xFFEAF3FF),
+                            color: isCc ? const Color(0xFFDBEAFE) : const Color(0xFFD1FAE5),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
@@ -480,7 +542,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                             style: GoogleFonts.inter(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
-                              color: isCc ? const Color(0xFF1C1C1E) : _iosBlue,
+                              color: isCc ? const Color(0xFF1D4ED8) : const Color(0xFF047857),
                             ),
                           ),
                         ),
@@ -489,8 +551,8 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                           Text(
                             'Jatuh tempo tgl ${item.jatuhTempoHari}',
                             style: GoogleFonts.inter(
-                              fontSize: 11,
-                              color: const Color(0xFF8E8E93),
+                              fontSize: 11.5,
+                              color: const Color(0xFF64748B),
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -500,17 +562,38 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                   ],
                 ),
               ),
-              GestureDetector(
-                onTap: () => _confirmDelete(item),
-                child: Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: _iosRed.withValues(alpha: 0.10),
-                    shape: BoxShape.circle,
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.more_horiz_rounded, color: Color(0xFF64748B)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                onSelected: (val) {
+                  if (val == 'edit') {
+                    _openEditModal(item);
+                  } else if (val == 'delete') {
+                    _confirmDelete(item);
+                  }
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 'edit',
+                    child: Row(
+                      children: [
+                        const Icon(CupertinoIcons.slider_horizontal_3, size: 17, color: _iosBlue),
+                        const SizedBox(width: 8),
+                        Text('Edit Akun & Limit', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600)),
+                      ],
+                    ),
                   ),
-                  child: const Icon(CupertinoIcons.trash, color: _iosRed, size: 16),
-                ),
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Row(
+                      children: [
+                        const Icon(CupertinoIcons.trash, size: 17, color: _iosRed),
+                        const SizedBox(width: 8),
+                        Text('Hapus Akun', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: _iosRed)),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -522,29 +605,29 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
             children: [
               Text(
                 'Pemakaian Limit',
-                style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w600, color: const Color(0xFF8E8E93)),
+                style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF475569)),
               ),
               Text(
                 '$pct%',
-                style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w700, color: barColor),
+                style: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w800, color: barColor),
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 7),
           ClipRRect(
             borderRadius: BorderRadius.circular(999),
             child: LinearProgressIndicator(
               value: ratio,
-              minHeight: 7,
-              backgroundColor: _iosGroupedBg,
+              minHeight: 8,
+              backgroundColor: const Color(0xFFE2E8F0),
               valueColor: AlwaysStoppedAnimation<Color>(barColor),
             ),
           ),
           const SizedBox(height: 14),
 
-          // iOS Inset Grouped Metrics
+          // 3-Column Metrics Box
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
               color: _iosGroupedBg,
               borderRadius: BorderRadius.circular(14),
@@ -555,41 +638,37 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Terpakai', style: GoogleFonts.inter(fontSize: 10.5, fontWeight: FontWeight.w600, color: const Color(0xFF8E8E93))),
-                      const SizedBox(height: 2),
+                      Text('TERPAKAI', style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.w700, color: const Color(0xFF64748B))),
+                      const SizedBox(height: 3),
                       Text(
                         CurrencyFormatter.formatRupiah(item.limitTerpakai),
-                        style: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w700, color: _iosRed),
+                        style: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w800, color: _iosRed),
                       ),
                     ],
                   ),
                 ),
-                Container(width: 1, height: 28, color: Colors.black.withValues(alpha: 0.08)),
-                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Sisa Limit', style: GoogleFonts.inter(fontSize: 10.5, fontWeight: FontWeight.w600, color: const Color(0xFF8E8E93))),
-                      const SizedBox(height: 2),
+                      Text('SISA LIMIT', style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.w700, color: const Color(0xFF64748B))),
+                      const SizedBox(height: 3),
                       Text(
                         CurrencyFormatter.formatRupiah(item.sisaLimit),
-                        style: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w700, color: const Color(0xFF10B981)),
+                        style: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w800, color: _iosGreen),
                       ),
                     ],
                   ),
                 ),
-                Container(width: 1, height: 28, color: Colors.black.withValues(alpha: 0.08)),
-                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Total Limit', style: GoogleFonts.inter(fontSize: 10.5, fontWeight: FontWeight.w600, color: const Color(0xFF8E8E93))),
-                      const SizedBox(height: 2),
+                      Text('TOTAL LIMIT', style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.w700, color: const Color(0xFF64748B))),
+                      const SizedBox(height: 3),
                       Text(
                         CurrencyFormatter.formatRupiah(item.totalLimit),
-                        style: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w700, color: const Color(0xFF1C1C1E)),
+                        style: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A)),
                       ),
                     ],
                   ),
@@ -602,50 +681,50 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
             const SizedBox(height: 10),
             Text(
               item.keterangan!,
-              style: GoogleFonts.inter(fontSize: 11.5, color: const Color(0xFF8E8E93)),
+              style: GoogleFonts.inter(fontSize: 11.5, color: const Color(0xFF64748B)),
             ),
           ],
           const SizedBox(height: 14),
 
-          // iOS Action Pills
+          // 4 Pastel Action Tiles (matching Contoh kredit.png)
           Row(
             children: [
               Expanded(
-                child: _buildIosActionPill(
+                child: _buildActionTile(
                   label: 'Pakai',
-                  icon: CupertinoIcons.cart_badge_plus,
-                  bg: _iosRed.withValues(alpha: 0.11),
+                  icon: CupertinoIcons.shopping_cart,
+                  bg: const Color(0xFFFFF1F2),
                   fg: _iosRed,
                   onTap: () => _openPakaiModal(item),
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Expanded(
-                child: _buildIosActionPill(
+                child: _buildActionTile(
                   label: 'Bayar',
-                  icon: CupertinoIcons.check_mark_circled_solid,
-                  bg: const Color(0xFF10B981).withValues(alpha: 0.12),
+                  icon: CupertinoIcons.check_mark_circled,
+                  bg: const Color(0xFFECFDF5),
                   fg: const Color(0xFF059669),
                   onTap: item.limitTerpakai > 0 ? () => _openBayarModal(item) : null,
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Expanded(
-                child: _buildIosActionPill(
+                child: _buildActionTile(
                   label: 'Limit',
                   icon: CupertinoIcons.slider_horizontal_3,
-                  bg: _iosBlue.withValues(alpha: 0.11),
+                  bg: const Color(0xFFEFF6FF),
                   fg: _iosBlue,
                   onTap: () => _openEditModal(item),
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Expanded(
-                child: _buildIosActionPill(
+                child: _buildActionTile(
                   label: 'Riwayat',
-                  icon: CupertinoIcons.clock,
-                  bg: _iosGroupedBg,
-                  fg: const Color(0xFF1C1C1E),
+                  icon: Icons.history_rounded,
+                  bg: const Color(0xFFF1F5F9),
+                  fg: const Color(0xFF1E293B),
                   onTap: () => _openHistorySheet(idKredit: item.id, title: item.namaAkun),
                 ),
               ),
@@ -656,7 +735,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
     );
   }
 
-  Widget _buildIosActionPill({
+  Widget _buildActionTile({
     required String label,
     required IconData icon,
     required Color bg,
@@ -669,19 +748,19 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
       child: Opacity(
         opacity: disabled ? 0.42 : 1.0,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 9),
+          padding: const EdgeInsets.symmetric(vertical: 11),
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: BorderRadius.circular(14),
           ),
-          child: Row(
+          child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 13.5, color: fg),
-              const SizedBox(width: 4),
+              Icon(icon, size: 19, color: fg),
+              const SizedBox(height: 5),
               Text(
                 label,
-                style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w700, color: fg),
+                style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w700, color: fg),
               ),
             ],
           ),
@@ -707,7 +786,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
     }
   }
 
-  // Helper Padding agar modal selalu di atas navigation bar Android & keyboard
+  // Safe area padding for modal bottom sheets (always clear of Android navbar & keyboard)
   EdgeInsets _sheetPadding(BuildContext ctx) {
     final mq = MediaQuery.of(ctx);
     final navBarBottom = mq.viewPadding.bottom > 0 ? mq.viewPadding.bottom : mq.padding.bottom;
@@ -755,7 +834,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                   _sheetHandle(),
                   Text(
                     'Tambah Paylater / Kartu Kredit',
-                    style: GoogleFonts.inter(fontSize: 17, fontWeight: FontWeight.w800, color: const Color(0xFF1C1C1E), letterSpacing: -0.3),
+                    style: GoogleFonts.inter(fontSize: 17, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A), letterSpacing: -0.3),
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(
@@ -768,7 +847,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                     onChanged: (v) => setModalState(() => tipe = v ?? 'paylater'),
                   ),
                   const SizedBox(height: 12),
-                  TextField(controller: namaCtrl, decoration: _iosInputDeco('Nama Akun / Kartu', hint: 'Contoh: SPayLater / BCA Visa')),
+                  TextField(controller: namaCtrl, decoration: _iosInputDeco('Nama Akun / Kartu', hint: 'Contoh: SPayLater / Mandiri')),
                   const SizedBox(height: 12),
                   TextField(
                     controller: limitCtrl,
@@ -865,7 +944,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                 _sheetHandle(),
                 Text(
                   'Pakai Limit • ${item.namaAkun}',
-                  style: GoogleFonts.inter(fontSize: 17, fontWeight: FontWeight.w800, color: const Color(0xFF1C1C1E)),
+                  style: GoogleFonts.inter(fontSize: 17, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A)),
                 ),
                 const SizedBox(height: 6),
                 Container(
@@ -952,18 +1031,22 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                       Expanded(
                         child: Text(
                           'Bayar • ${item.namaAkun}',
-                          style: GoogleFonts.inter(fontSize: 17, fontWeight: FontWeight.w800, color: const Color(0xFF1C1C1E)),
+                          style: GoogleFonts.inter(fontSize: 17, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A)),
                         ),
                       ),
                       GestureDetector(
-                        onTap: () => jumlahCtrl.text = CurrencyFormatter.formatThousands(item.limitTerpakai),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          jumlahCtrl.text = CurrencyFormatter.formatThousands(item.limitTerpakai);
+                          jumlahCtrl.selection = TextSelection.collapsed(offset: jumlahCtrl.text.length);
+                        },
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
                             color: _iosBlue.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(999),
                           ),
-                          child: Text('Bayar Lunas', style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 11.5, color: _iosBlue)),
+                          child: Text('Set Lunas', style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 11.5, color: _iosBlue)),
                         ),
                       ),
                     ],
@@ -992,8 +1075,8 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Potong Saldo Kas Otomatis', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFF1C1C1E))),
-                              Text('Catat sebagai pengeluaran kas saat bayar', style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF8E8E93))),
+                              Text('Potong Saldo Kas Otomatis', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFF0F172A))),
+                              Text('Catat sebagai pengeluaran kas saat bayar', style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF64748B))),
                             ],
                           ),
                         ),
@@ -1065,7 +1148,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _sheetHandle(),
-                  Text('Edit Akun & Limit', style: GoogleFonts.inter(fontSize: 17, fontWeight: FontWeight.w800, color: const Color(0xFF1C1C1E))),
+                  Text('Edit Akun & Limit', style: GoogleFonts.inter(fontSize: 17, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A))),
                   const SizedBox(height: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -1169,14 +1252,14 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                 children: [
                   _sheetHandle(),
                   Text(
-                    title != null ? 'Riwayat • $title' : 'Mutasi Wallet & Kredit',
-                    style: GoogleFonts.inter(fontSize: 17, fontWeight: FontWeight.w800, color: const Color(0xFF1C1C1E)),
+                    title != null ? 'Riwayat • $title' : 'Mutasi Paylater & Kartu Kredit',
+                    style: GoogleFonts.inter(fontSize: 17, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A)),
                   ),
                   const SizedBox(height: 12),
                   Expanded(
                     child: history.isEmpty
                         ? Center(
-                            child: Text('Belum ada riwayat mutasi.', style: GoogleFonts.inter(color: const Color(0xFF8E8E93))),
+                            child: Text('Belum ada riwayat mutasi.', style: GoogleFonts.inter(color: const Color(0xFF64748B))),
                           )
                         : ListView.separated(
                             controller: scrollCtrl,
@@ -1210,11 +1293,11 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                                       children: [
                                         Text(
                                           title == null && h.namaAkun != null ? '$label • ${h.namaAkun}' : label,
-                                          style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFF1C1C1E)),
+                                          style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFF0F172A)),
                                         ),
                                         Text(
                                           '${h.tanggal}${h.keterangan != null && h.keterangan!.isNotEmpty ? ' • ${h.keterangan}' : ''}',
-                                          style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF8E8E93)),
+                                          style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF64748B)),
                                         ),
                                       ],
                                     ),
@@ -1241,7 +1324,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
     return InputDecoration(
       labelText: label,
       hintText: hint,
-      labelStyle: GoogleFonts.inter(fontSize: 13, color: const Color(0xFF8E8E93), fontWeight: FontWeight.w500),
+      labelStyle: GoogleFonts.inter(fontSize: 13, color: const Color(0xFF64748B), fontWeight: FontWeight.w500),
       filled: true,
       fillColor: _iosGroupedBg,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
