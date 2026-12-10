@@ -198,41 +198,30 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                   return ListView(
                     padding: EdgeInsets.fromLTRB(16, 6, 16, bottomPad + 28),
                     children: [
-                      // Hero Stacked Wallet Card using assets/images/bg_kredit_paylater.png (Responsive, zero stretch)
+                      // Hero Stacked Wallet Card using transparent bg_kredit_paylater.png (Responsive, zero stretch)
                       Container(
                         constraints: const BoxConstraints(minHeight: 196),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(24),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF0F172A).withValues(alpha: 0.20),
-                              blurRadius: 22,
-                              offset: const Offset(0, 10),
-                            ),
-                          ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(24),
-                          child: Stack(
-                            children: [
-                              Positioned.fill(
-                                child: Image.asset(
-                                  'assets/images/bg_kredit_paylater.png',
-                                  fit: BoxFit.cover,
-                                  alignment: Alignment.topCenter,
-                                  errorBuilder: (_, __, ___) => Container(
-                                    decoration: const BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [Color(0xFF141B38), Color(0xFF1E2952)],
-                                      ),
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: Image.asset(
+                                'assets/images/bg_kredit_paylater.png',
+                                fit: BoxFit.cover,
+                                alignment: Alignment.topCenter,
+                                errorBuilder: (_, __, ___) => Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(24),
+                                    gradient: const LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [Color(0xFF141B38), Color(0xFF1E2952)],
                                     ),
                                   ),
                                 ),
                               ),
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(22, 42, 22, 18),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(22, 42, 22, 18),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -358,7 +347,6 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                               ),
                             ],
                           ),
-                        ),
                       ),
                       const SizedBox(height: 16),
 
