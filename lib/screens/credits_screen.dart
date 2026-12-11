@@ -198,30 +198,95 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                   return ListView(
                     padding: EdgeInsets.fromLTRB(16, 6, 16, bottomPad + 28),
                     children: [
-                      // Hero Stacked Wallet Card using transparent bg_kredit_paylater.png (Responsive, zero stretch)
-                      Container(
-                        constraints: const BoxConstraints(minHeight: 196),
-                        child: Stack(
-                          children: [
-                            Positioned.fill(
-                              child: Image.asset(
-                                'assets/images/bg_kredit_paylater.png',
-                                fit: BoxFit.cover,
-                                alignment: Alignment.topCenter,
-                                errorBuilder: (_, __, ___) => Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(24),
-                                    gradient: const LinearGradient(
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                      colors: [Color(0xFF141B38), Color(0xFF1E2952)],
-                                    ),
+                      // Hero Stacked Wallet Card (100% Crisp Native Vector, Zero Pixelation)
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          // Layer 1 (Back Purple-Blue Card)
+                          Positioned(
+                            top: 0,
+                            left: 18,
+                            right: 18,
+                            height: 60,
+                            child: Transform.rotate(
+                              angle: -0.022,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(22),
+                                  gradient: const LinearGradient(
+                                    begin: Alignment.centerLeft,
+                                    end: Alignment.centerRight,
+                                    colors: [Color(0xFF7C3AED), Color(0xFF3B82F6)],
+                                  ),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.50),
+                                    width: 1,
                                   ),
                                 ),
                               ),
                             ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(22, 42, 22, 18),
+                          ),
+                          // Layer 2 (Middle Gold-Orange Card)
+                          Positioned(
+                            top: 11,
+                            left: 10,
+                            right: 10,
+                            height: 60,
+                            child: Transform.rotate(
+                              angle: 0.016,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(22),
+                                  gradient: const LinearGradient(
+                                    begin: Alignment.centerLeft,
+                                    end: Alignment.centerRight,
+                                    colors: [Color(0xFFFDE047), Color(0xFFF97316)],
+                                  ),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.60),
+                                    width: 1,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          // Layer 3 (Front Deep Navy Glass Card with Vector Wave)
+                          Container(
+                            margin: const EdgeInsets.only(top: 22),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(24),
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  Color(0xFF0A122A),
+                                  Color(0xFF15204B),
+                                  Color(0xFF28246B),
+                                ],
+                              ),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.35),
+                                width: 1.1,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF0A122A).withValues(alpha: 0.28),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(23),
+                              child: Stack(
+                                children: [
+                                  Positioned.fill(
+                                    child: CustomPaint(
+                                      painter: _WalletCardWavePainter(),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -347,7 +412,10 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                               ),
                             ],
                           ),
+                        ),
                       ),
+                    ],
+                  ),
                       const SizedBox(height: 16),
 
                       if (items.isEmpty)
@@ -1321,4 +1389,92 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
     );
   }
+}
+
+class _WalletCardWavePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Subtle top-right violet glow
+    final glowPaint = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(0.85, -0.35),
+        radius: 0.9,
+        colors: [
+          const Color(0xFF7C3AED).withValues(alpha: 0.42),
+          const Color(0xFF7C3AED).withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, w, h));
+    canvas.drawRect(Rect.fromLTWH(0, 0, w, h), glowPaint);
+
+    // Back wave arc (bottom-right)
+    final wave1 = Path()
+      ..moveTo(w * 0.62, h)
+      ..quadraticBezierTo(w * 0.72, h * 0.46, w, h * 0.34)
+      ..lineTo(w, h)
+      ..close();
+
+    final wave1Paint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          const Color(0xFF3B82F6).withValues(alpha: 0.55),
+          const Color(0xFF1D4ED8).withValues(alpha: 0.35),
+        ],
+      ).createShader(Rect.fromLTWH(w * 0.6, h * 0.3, w * 0.4, h * 0.7));
+    canvas.drawPath(wave1, wave1Paint);
+
+    // Crisp luminous rim on wave 1
+    final rim1 = Path()
+      ..moveTo(w * 0.62, h)
+      ..quadraticBezierTo(w * 0.72, h * 0.46, w, h * 0.34);
+    canvas.drawPath(
+      rim1,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..shader = LinearGradient(
+          colors: [
+            Colors.white.withValues(alpha: 0.12),
+            Colors.white.withValues(alpha: 0.85),
+          ],
+        ).createShader(Rect.fromLTWH(w * 0.62, h * 0.34, w * 0.38, h * 0.66)),
+    );
+
+    // Front wave arc (bottom-right lower)
+    final wave2 = Path()
+      ..moveTo(w * 0.54, h)
+      ..quadraticBezierTo(w * 0.76, h * 0.66, w, h * 0.60)
+      ..lineTo(w, h)
+      ..close();
+
+    final wave2Paint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          const Color(0xFF60A5FA).withValues(alpha: 0.48),
+          const Color(0xFF2563EB).withValues(alpha: 0.65),
+        ],
+      ).createShader(Rect.fromLTWH(w * 0.54, h * 0.6, w * 0.46, h * 0.4));
+    canvas.drawPath(wave2, wave2Paint);
+
+    // Crisp luminous rim on wave 2
+    final rim2 = Path()
+      ..moveTo(w * 0.54, h)
+      ..quadraticBezierTo(w * 0.76, h * 0.66, w, h * 0.60);
+    canvas.drawPath(
+      rim2,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..color = Colors.white.withValues(alpha: 0.65),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
