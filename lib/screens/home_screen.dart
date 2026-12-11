@@ -145,7 +145,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           Text(
                             'Catatan Keuangan Cerdas',
                             style: GoogleFonts.inter(
-                              color: const Color(0xFF64748B),
+                              color: const Color(0xFF1E293B),
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
                             ),
@@ -194,9 +194,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     Text(
                       'Ringkasan Saldo',
                       style: GoogleFonts.inter(
-                        color: const Color(0xFF64748B),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF0F172A),
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     InkWell(
@@ -496,7 +496,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     style: GoogleFonts.inter(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF64748B),
+                                      color: const Color(0xFF1E293B),
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -513,7 +513,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     style: GoogleFonts.inter(
                                       fontSize: 9.5,
                                       fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF64748B),
+                                      color: const Color(0xFF1E293B),
                                     ),
                                   ),
                                   Text(
@@ -820,7 +820,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               'Transaksi yang kamu lakukan akan muncul di sini.',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.inter(
-                                color: const Color(0xFF64748B),
+                                color: const Color(0xFF1E293B),
                                 fontSize: 12,
                               ),
                             ),

@@ -240,9 +240,9 @@ class AboutScreen extends StatelessWidget {
                 child: Text(
                   '© 2026 MaoneArt • Developer: Hermawan',
                   style: GoogleFonts.inter(
-                    color: AppTheme.textLight,
+                    color: const Color(0xFF0F172A),
                     fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),

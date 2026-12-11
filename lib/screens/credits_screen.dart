@@ -104,8 +104,8 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                               'Pantau limit, pemakaian, tagihan & kenaikan limit',
                               style: GoogleFonts.inter(
                                 fontSize: 11,
-                                color: const Color(0xFF475569),
-                                fontWeight: FontWeight.w500,
+                                color: const Color(0xFF1E293B),
+                                fontWeight: FontWeight.w600,
                               ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
