@@ -438,7 +438,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // ==================== 3B. PAYLATER & KARTU KREDIT CARD ====================
+                // ==================== 3B. PAYLATER & KARTU KREDIT CARD (Simple Compact Pill) ====================
                 creditsAsync.when(
                   data: (credits) {
                     final totLimit = credits.fold<double>(0.0, (s, c) => s + c.totalLimit);
@@ -449,17 +449,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const CreditsScreen()),
                       ),
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(16),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          color: Colors.white.withValues(alpha: 0.90),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: Colors.white, width: 1.5),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF0F172A).withValues(alpha: 0.04),
-                              blurRadius: 10,
+                              color: const Color(0xFF0F172A).withValues(alpha: 0.045),
+                              blurRadius: 12,
                               offset: const Offset(0, 4),
                             ),
                           ],
@@ -467,67 +467,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: Row(
                           children: [
                             Container(
-                              width: 40,
-                              height: 40,
+                              width: 34,
+                              height: 34,
                               decoration: BoxDecoration(
                                 color: const Color(0xFFEFF6FF),
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Icon(Icons.credit_card_rounded, color: Color(0xFF0066FF), size: 22),
+                              child: const Icon(Icons.credit_card_rounded, color: Color(0xFF0066FF), size: 19),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 11),
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Paylater & Kartu Kredit',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: const Color(0xFF0F172A),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    credits.isNotEmpty
-                                        ? '${credits.length} Akun • Terpakai ${CurrencyFormatter.formatRupiah(totTerpakai)}'
-                                        : 'Kelola limit, pemakaian & bayar tagihan',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF1E293B),
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
+                              child: Text(
+                                'Paylater & Kartu Kredit',
+                                style: GoogleFonts.inter(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFF0F172A),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            if (credits.isNotEmpty)
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    'SISA LIMIT',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF1E293B),
-                                    ),
-                                  ),
-                                  Text(
-                                    _hideBalance ? 'Rp ••••••' : CurrencyFormatter.formatRupiah(totSisa),
-                                    style: GoogleFonts.inter(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w800,
-                                      color: const Color(0xFF059669),
-                                    ),
-                                  ),
-                                ],
-                              )
-                            else
-                              const Icon(Icons.chevron_right_rounded, color: Color(0xFF94A3B8)),
+                            if (credits.isNotEmpty) ...[
+                              Text(
+                                _hideBalance ? 'Rp ••••••' : CurrencyFormatter.formatRupiah(totSisa),
+                                style: GoogleFonts.inter(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF059669),
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                            ],
+                            const Icon(Icons.chevron_right_rounded, color: Color(0xFF64748B), size: 20),
                           ],
                         ),
                       ),
