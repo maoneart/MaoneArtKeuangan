@@ -308,9 +308,10 @@ class DatabaseHelper {
       args.add(categoryId);
     }
 
-    if (month != null && month.isNotEmpty && month != 'all') {
-      query += " AND strftime('%Y-%m', t.tanggal) = ?";
-      args.add(month);
+    final periodFilter = _buildPeriodFilter(month, column: 't.tanggal');
+    if (periodFilter.clause != null) {
+      query += ' AND ${periodFilter.clause}';
+      args.addAll(periodFilter.args);
     }
 
     if (searchQuery != null && searchQuery.trim().isNotEmpty) {
@@ -426,9 +427,10 @@ class DatabaseHelper {
       FROM transaksi
     ''';
     List<dynamic> args = [];
-    if (month != null && month.isNotEmpty && month != 'all') {
-      query += " WHERE strftime('%Y-%m', tanggal) = ?";
-      args.add(month);
+    final periodFilter = _buildPeriodFilter(month, column: 'tanggal');
+    if (periodFilter.clause != null) {
+      query += ' WHERE ${periodFilter.clause}';
+      args.addAll(periodFilter.args);
     }
 
     final txResult = await db.rawQuery(query, args);
@@ -446,9 +448,9 @@ class DatabaseHelper {
       FROM transaksi
     ''';
     List<dynamic> cumulativeArgs = [];
-    if (month != null && month.isNotEmpty && month != 'all') {
+    if (periodFilter.endMonth != null) {
       cumulativeQuery += " WHERE strftime('%Y-%m', tanggal) <= ?";
-      cumulativeArgs.add(month);
+      cumulativeArgs.add(periodFilter.endMonth);
     }
 
     final cumulativeResult = await db.rawQuery(cumulativeQuery, cumulativeArgs);
@@ -869,6 +871,45 @@ class DatabaseHelper {
         }
       }
     });
+  }
+
+  ({String? clause, List<dynamic> args, String? endMonth}) _buildPeriodFilter(
+    String? period, {
+    String column = 'tanggal',
+  }) {
+    if (period == null || period.isEmpty || period == 'all') {
+      return (clause: null, args: [], endMonth: null);
+    }
+
+    // Kuartal: 'YYYY-Q1' .. 'YYYY-Q4'
+    final qMatch = RegExp(r'^(\d{4})-Q([1-4])$').firstMatch(period);
+    if (qMatch != null) {
+      final year = qMatch.group(1)!;
+      final q = int.parse(qMatch.group(2)!);
+      final startM = ((q - 1) * 3 + 1).toString().padLeft(2, '0');
+      final endM = (q * 3).toString().padLeft(2, '0');
+      return (
+        clause: "strftime('%Y-%m', $column) BETWEEN ? AND ?",
+        args: ['$year-$startM', '$year-$endM'],
+        endMonth: '$year-$endM',
+      );
+    }
+
+    // Tahun penuh: 'YYYY'
+    if (RegExp(r'^\d{4}$').hasMatch(period)) {
+      return (
+        clause: "strftime('%Y', $column) = ?",
+        args: [period],
+        endMonth: '$period-12',
+      );
+    }
+
+    // Bulan: 'YYYY-MM'
+    return (
+      clause: "strftime('%Y-%m', $column) = ?",
+      args: [period],
+      endMonth: period,
+    );
   }
 
   // ==================== PAYLATER & KARTU KREDIT ====================

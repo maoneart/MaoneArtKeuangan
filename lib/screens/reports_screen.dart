@@ -29,12 +29,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final transactionsAsync = ref.watch(transactionsProvider);
     final currentMonth = ref.watch(selectedMonthProvider);
 
-    String periodLabel = 'Semua Periode';
-    if (currentMonth != 'all' && currentMonth.contains('-')) {
-      final parts = currentMonth.split('-');
-      final monthDate = DateTime(int.parse(parts[0]), int.parse(parts[1]));
-      periodLabel = AppDateFormatter.formatMonthYear(monthDate);
-    }
+    final periodLabel = MonthPickerModal.formatPeriodLabel(currentMonth);
 
     final safePadding = MediaQuery.of(context).padding;
     final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
