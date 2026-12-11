@@ -81,7 +81,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                               ),
                             ],
                           ),
-                          child: const Icon(CupertinoIcons.back, color: Color(0xFF0F172A), size: 20),
+                          child: const Icon(Icons.chevron_left_rounded, color: Color(0xFF0F172A), size: 24),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -442,7 +442,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                                   color: _iosGroupedBg,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(CupertinoIcons.creditcard, size: 28, color: Color(0xFF64748B)),
+                                child: const Icon(Icons.credit_card_outlined, size: 28, color: Color(0xFF64748B)),
                               ),
                               const SizedBox(height: 12),
                               Text(
@@ -475,7 +475,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                     ],
                   );
                 },
-                loading: () => const Center(child: CupertinoActivityIndicator(radius: 14)),
+                loading: () => const Center(child: CircularProgressIndicator(color: _iosBlue)),
                 error: (e, _) => Center(child: Text('Gagal memuat data: $e')),
               ),
             ),
@@ -565,7 +565,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: Icon(
-                  isCc ? CupertinoIcons.creditcard_fill : CupertinoIcons.bolt_fill,
+                  isCc ? Icons.credit_card_rounded : Icons.bolt_rounded,
                   color: Colors.white,
                   size: 21,
                 ),
@@ -633,7 +633,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                     value: 'edit',
                     child: Row(
                       children: [
-                        const Icon(CupertinoIcons.slider_horizontal_3, size: 17, color: _iosBlue),
+                        const Icon(Icons.tune_rounded, size: 17, color: _iosBlue),
                         const SizedBox(width: 8),
                         Text('Edit Akun & Limit', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600)),
                       ],
@@ -643,7 +643,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                     value: 'delete',
                     child: Row(
                       children: [
-                        const Icon(CupertinoIcons.trash, size: 17, color: _iosRed),
+                        const Icon(Icons.delete_outline_rounded, size: 17, color: _iosRed),
                         const SizedBox(width: 8),
                         Text('Hapus Akun', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: _iosRed)),
                       ],
@@ -748,7 +748,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
               Expanded(
                 child: _buildActionTile(
                   label: 'Pakai',
-                  icon: CupertinoIcons.shopping_cart,
+                  icon: Icons.shopping_cart_outlined,
                   bg: const Color(0xFFFFF1F2),
                   fg: _iosRed,
                   onTap: () => _openPakaiModal(item),
@@ -758,7 +758,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
               Expanded(
                 child: _buildActionTile(
                   label: 'Bayar',
-                  icon: CupertinoIcons.check_mark_circled,
+                  icon: Icons.check_circle_outline_rounded,
                   bg: const Color(0xFFECFDF5),
                   fg: const Color(0xFF059669),
                   onTap: item.limitTerpakai > 0 ? () => _openBayarModal(item) : null,
@@ -768,7 +768,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
               Expanded(
                 child: _buildActionTile(
                   label: 'Limit',
-                  icon: CupertinoIcons.slider_horizontal_3,
+                  icon: Icons.tune_rounded,
                   bg: const Color(0xFFEFF6FF),
                   fg: _iosBlue,
                   onTap: () => _openEditModal(item),
@@ -834,7 +834,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
       confirmText: 'Hapus',
       cancelText: 'Batal',
       isDanger: true,
-      icon: CupertinoIcons.trash_fill,
+      icon: Icons.delete_forever_rounded,
     );
     if (confirmed == true) {
       await ref.read(financialControllerProvider.notifier).deleteCredit(item.id!);
@@ -1336,8 +1336,8 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                                     decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(11)),
                                     child: Icon(
                                       isPakai
-                                          ? CupertinoIcons.cart_fill
-                                          : (isBayar ? CupertinoIcons.check_mark_circled_solid : CupertinoIcons.slider_horizontal_3),
+                                          ? Icons.shopping_cart_rounded
+                                          : (isBayar ? Icons.check_circle_rounded : Icons.tune_rounded),
                                       color: color,
                                       size: 18,
                                     ),
