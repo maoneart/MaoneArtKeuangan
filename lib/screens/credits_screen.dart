@@ -19,6 +19,24 @@ class CreditsScreen extends ConsumerStatefulWidget {
 
 class _CreditsScreenState extends ConsumerState<CreditsScreen> {
   String _filterType = 'all'; // 'all', 'paylater', 'kartu_kredit'
+  int _currentCardPage = 0;
+  final PageController _cardPageController = PageController(viewportFraction: 0.95);
+
+  @override
+  void dispose() {
+    _cardPageController.dispose();
+    super.dispose();
+  }
+
+  void _selectFilter(String value) {
+    setState(() {
+      _filterType = value;
+      _currentCardPage = 0;
+    });
+    if (_cardPageController.hasClients) {
+      _cardPageController.jumpToPage(0);
+    }
+  }
 
   static const Color _iosBlue = Color(0xFF0066FF);
   static const Color _iosGreen = Color(0xFF10B981);
@@ -470,8 +488,44 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                             ],
                           ),
                         )
-                      else
-                        ...items.map((item) => _buildCreditCard(item)),
+                      else ...[
+                        SizedBox(
+                          height: 356,
+                          child: PageView.builder(
+                            controller: _cardPageController,
+                            itemCount: items.length,
+                            onPageChanged: (idx) => setState(() => _currentCardPage = idx),
+                            itemBuilder: (ctx, idx) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4),
+                                child: SingleChildScrollView(
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  child: _buildCreditCard(items[idx]),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        if (items.length > 1) ...[
+                          const SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: List.generate(items.length, (i) {
+                              final active = i == _currentCardPage.clamp(0, items.length - 1);
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 220),
+                                margin: const EdgeInsets.symmetric(horizontal: 4),
+                                width: active ? 22 : 7,
+                                height: 7,
+                                decoration: BoxDecoration(
+                                  color: active ? _iosBlue : const Color(0xFFCBD5E1),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                              );
+                            }),
+                          ),
+                        ],
+                      ],
                     ],
                   );
                 },
@@ -489,7 +543,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
     final active = _filterType == value;
     return Expanded(
       child: GestureDetector(
-        onTap: () => setState(() => _filterType = value),
+        onTap: () => _selectFilter(value),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(vertical: 10),
