@@ -490,11 +490,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                             if (credits.isNotEmpty) ...[
                               Text(
-                                _hideBalance ? 'Rp ••••••' : CurrencyFormatter.formatRupiah(totSisa),
+                                _hideBalance ? 'Rp ••••••' : CurrencyFormatter.formatRupiah(totTerpakai),
                                 style: GoogleFonts.inter(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w800,
-                                  color: const Color(0xFF059669),
+                                  color: totTerpakai > 0 ? const Color(0xFFE11D48) : const Color(0xFF059669),
                                 ),
                               ),
                               const SizedBox(width: 4),
