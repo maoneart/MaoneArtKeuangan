@@ -1648,4 +1648,50 @@ class DatabaseHelper {
     ''', idKredit != null ? [idKredit] : null);
     return rows.map((e) => CreditHistoryModel.fromMap(e)).toList();
   }
+
+  // ==================== ANGGARAN BULANAN (BUDGETING) ====================
+  Future<void> _ensureBudgetTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS anggaran_bulanan (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id_kategori INTEGER NOT NULL UNIQUE,
+        batas_nominal REAL NOT NULL DEFAULT 0
+      )
+    ''');
+  }
+
+  Future<Map<int, double>> getBudgets() async {
+    final db = await database;
+    await _ensureBudgetTable(db);
+    final rows = await db.query('anggaran_bulanan');
+    final map = <int, double>{};
+    for (final r in rows) {
+      final catId = r['id_kategori'] as int?;
+      final limit = (r['batas_nominal'] as num?)?.toDouble() ?? 0.0;
+      if (catId != null && limit > 0) {
+        map[catId] = limit;
+      }
+    }
+    return map;
+  }
+
+  Future<void> upsertBudget(int categoryId, double limit) async {
+    final db = await database;
+    await _ensureBudgetTable(db);
+    if (limit <= 0) {
+      await db.delete('anggaran_bulanan', where: 'id_kategori = ?', whereArgs: [categoryId]);
+      return;
+    }
+    await db.insert(
+      'anggaran_bulanan',
+      {'id_kategori': categoryId, 'batas_nominal': limit},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> deleteBudget(int categoryId) async {
+    final db = await database;
+    await _ensureBudgetTable(db);
+    await db.delete('anggaran_bulanan', where: 'id_kategori = ?', whereArgs: [categoryId]);
+  }
 }

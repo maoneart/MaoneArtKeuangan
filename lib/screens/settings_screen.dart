@@ -1,8 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ios_mesh_background.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../providers/financial_provider.dart';
+import '../services/biometric_service.dart';
 import '../utils/app_theme.dart';
 import '../widgets/glass_card.dart';
 import 'api_key_tutorial_screen.dart';
@@ -31,11 +33,45 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String _serverStatusMessage = '';
   Map<String, dynamic>? _serverCounts;
   bool _isSyncing = false;
+  bool _biometricEnabled = false;
 
   @override
   void initState() {
     super.initState();
     _initServerUrl();
+    BiometricService.isEnabled().then((val) {
+      if (mounted) setState(() => _biometricEnabled = val);
+    });
+  }
+
+  Future<void> _toggleBiometric(bool value) async {
+    if (value) {
+      final supported = await BiometricService.isDeviceSupported();
+      if (!supported) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Perangkat belum mengaktifkan Sidik Jari / Kunci Layar'),
+              backgroundColor: Color(0xFFE11D48),
+            ),
+          );
+        }
+        return;
+      }
+      final ok = await BiometricService.authenticate(
+        reason: 'Verifikasi untuk mengaktifkan Kunci Aplikasi',
+      );
+      if (!ok) return;
+    }
+    await BiometricService.setEnabled(value);
+    if (mounted) {
+      setState(() => _biometricEnabled = value);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(value ? 'Kunci Aplikasi Biometrik diaktifkan' : 'Kunci Aplikasi Biometrik dinonaktifkan'),
+        ),
+      );
+    }
   }
 
   void _initServerUrl() async {
@@ -645,8 +681,45 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 18),
 
               // ==================== SECTION 3: PANDUAN & KELOLA DATA ====================
-              _buildSectionTitle('PANDUAN & MANAJEMEN DATA'),
+              _buildSectionTitle('KEAMANAN & MANAJEMEN DATA'),
               _buildIosGroupedSection([
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF5856D6),
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: const Icon(Icons.fingerprint_rounded, color: Colors.white, size: 19),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Kunci Aplikasi (Biometrik)',
+                              style: GoogleFonts.inter(fontSize: 13.5, fontWeight: FontWeight.w700, color: const Color(0xFF0F172A)),
+                            ),
+                            Text(
+                              'Sidik jari / kunci layar saat membuka aplikasi',
+                              style: GoogleFonts.inter(fontSize: 11.5, color: const Color(0xFF64748B)),
+                            ),
+                          ],
+                        ),
+                      ),
+                      CupertinoSwitch(
+                        value: _biometricEnabled,
+                        activeTrackColor: const Color(0xFF34C759),
+                        onChanged: _toggleBiometric,
+                      ),
+                    ],
+                  ),
+                ),
                 _buildIosRow(
                   icon: Icons.slideshow_rounded,
                   iconBg: const Color(0xFF007AFF),

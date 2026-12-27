@@ -1,7 +1,7 @@
 name: maoneart_keuangan
 description: "MaoneArt Keuangan - Aplikasi Pencatatan Keuangan, Arus Kas, Hutang Piutang & Tabungan Impian Cerdas berbasis Flutter & SQLite Offline"
 publish_to: 'none'
-version: 1.7.0+50
+version: 1.8.0+51
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -37,6 +37,7 @@ dependencies:
 
   # Storage & Preferences
   shared_preferences: ^2.3.2
+  local_auth: ^2.3.0
   uuid: ^4.4.0
   image_picker: ^1.1.2
 

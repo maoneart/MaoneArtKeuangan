@@ -8,6 +8,7 @@ import 'screens/main_navigation_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'services/auth_service.dart';
 import 'utils/app_theme.dart';
+import 'widgets/biometric_gate.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -58,7 +59,7 @@ class MaoneArtKeuanganApp extends StatelessWidget {
     if (!isLoggedIn) {
       return const LoginScreen();
     }
-    return const MainNavigationScreen();
+    return const BiometricGate(child: MainNavigationScreen());
   }
 
   @override

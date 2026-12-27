@@ -13,6 +13,7 @@ import 'category_management_screen.dart';
 import 'debts_screen.dart';
 import 'savings_screen.dart';
 import 'credits_screen.dart';
+import 'budget_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   final Function(int) onNavigateTab;
@@ -502,6 +503,266 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   },
                   loading: () => const SizedBox.shrink(),
                   error: (_, __) => const SizedBox.shrink(),
+                ),
+                const SizedBox(height: 10),
+
+                // ==================== 3B. BANNER ANGGARAN BULANAN ====================
+                Builder(
+                  builder: (context) {
+                    final budgets = ref.watch(budgetsProvider).valueOrNull ?? {};
+                    final txs = ref.watch(transactionsProvider).valueOrNull ?? [];
+                    int warnCount = 0;
+                    int overCount = 0;
+                    if (budgets.isNotEmpty) {
+                      final spentByCat = <int, double>{};
+                      for (final tx in txs) {
+                        if (tx.isExpense) {
+                          spentByCat[tx.categoryId] = (spentByCat[tx.categoryId] ?? 0.0) + tx.amount;
+                        }
+                      }
+                      for (final e in budgets.entries) {
+                        final ratio = (spentByCat[e.key] ?? 0.0) / e.value;
+                        if (ratio >= 1.0) {
+                          overCount++;
+                        } else if (ratio >= 0.8) {
+                          warnCount++;
+                        }
+                      }
+                    }
+
+                    final badgeText = budgets.isEmpty
+                        ? 'Atur'
+                        : (overCount > 0
+                            ? '$overCount Lewat Batas'
+                            : (warnCount > 0 ? '$warnCount Hampir Batas' : '${budgets.length} Aktif'));
+                    final badgeColor = overCount > 0
+                        ? const Color(0xFFE11D48)
+                        : (warnCount > 0 ? const Color(0xFFD97706) : const Color(0xFF059669));
+
+                    return InkWell(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const BudgetScreen()),
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.88),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: Colors.white, width: 1.2),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF0066FF).withValues(alpha: 0.05),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF059669).withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              child: const Icon(Icons.pie_chart_rounded, color: Color(0xFF059669), size: 19),
+                            ),
+                            const SizedBox(width: 11),
+                            Expanded(
+                              child: Text(
+                                'Anggaran Bulanan',
+                                style: GoogleFonts.inter(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFF0F172A),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: badgeColor.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(9),
+                              ),
+                              child: Text(
+                                badgeText,
+                                style: GoogleFonts.inter(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: badgeColor,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(Icons.chevron_right_rounded, color: Color(0xFF64748B), size: 20),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+
+                // ==================== 3C. PENGINGAT JATUH TEMPO OTOMATIS ====================
+                Builder(
+                  builder: (context) {
+                    final credits = ref.watch(creditsProvider).valueOrNull ?? [];
+                    final debts = ref.watch(debtsProvider).valueOrNull ?? [];
+                    final now = DateTime.now();
+                    final today = DateTime(now.year, now.month, now.day);
+
+                    int daysUntilDay(int dueDay) {
+                      final safeDay = dueDay.clamp(1, 28);
+                      var target = DateTime(now.year, now.month, safeDay);
+                      if (target.isBefore(today)) {
+                        target = DateTime(now.year, now.month + 1, safeDay);
+                      }
+                      return target.difference(today).inDays;
+                    }
+
+                    final reminders = <({String title, String sub, double amount, int daysLeft, bool isCredit})>[];
+                    for (final c in credits) {
+                      if (c.limitTerpakai > 0 && c.jatuhTempoHari > 0) {
+                        final d = daysUntilDay(c.jatuhTempoHari);
+                        if (d <= 7) {
+                          reminders.add((
+                            title: '${c.isKartuKredit ? "Kartu Kredit" : "Paylater"} ${c.namaAkun}',
+                            sub: 'Jatuh tempo tgl ${c.jatuhTempoHari}',
+                            amount: c.limitTerpakai,
+                            daysLeft: d,
+                            isCredit: true,
+                          ));
+                        }
+                      }
+                    }
+                    for (final debt in debts) {
+                      if (debt.isDebt && !debt.isSettled && debt.dueDay > 0) {
+                        final d = daysUntilDay(debt.dueDay);
+                        if (d <= 7) {
+                          final amt = debt.monthlyInstallment > 0 ? debt.monthlyInstallment : debt.remainingAmount;
+                          reminders.add((
+                            title: debt.debtorName,
+                            sub: 'Cicilan jatuh tempo tgl ${debt.dueDay}',
+                            amount: amt,
+                            daysLeft: d,
+                            isCredit: false,
+                          ));
+                        }
+                      }
+                    }
+                    reminders.sort((a, b) => a.daysLeft.compareTo(b.daysLeft));
+                    if (reminders.isEmpty) return const SizedBox.shrink();
+
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFFBEB),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: const Color(0xFFFDE68A), width: 1.2),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFFF59E0B).withValues(alpha: 0.08),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(Icons.notifications_active_rounded, color: Color(0xFFD97706), size: 18),
+                                const SizedBox(width: 7),
+                                Text(
+                                  'Pengingat Jatuh Tempo',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: const Color(0xFF92400E),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            ...reminders.take(3).map((r) {
+                              final badge = r.daysLeft == 0
+                                  ? 'Hari Ini!'
+                                  : (r.daysLeft == 1 ? 'Besok' : 'H-${r.daysLeft}');
+                              return InkWell(
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => r.isCredit ? const CreditsScreen() : const DebtsScreen(),
+                                  ),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 5),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              r.title,
+                                              style: GoogleFonts.inter(
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w700,
+                                                color: const Color(0xFF0F172A),
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            Text(
+                                              r.sub,
+                                              style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF78350F)),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        children: [
+                                          Text(
+                                            _hideBalance ? 'Rp ••••••' : CurrencyFormatter.formatRupiah(r.amount),
+                                            style: GoogleFonts.inter(
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w800,
+                                              color: const Color(0xFF0F172A),
+                                            ),
+                                          ),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: r.daysLeft <= 1 ? const Color(0xFFE11D48) : const Color(0xFFD97706),
+                                              borderRadius: BorderRadius.circular(6),
+                                            ),
+                                            child: Text(
+                                              badge,
+                                              style: GoogleFonts.inter(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w800,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 18),
 

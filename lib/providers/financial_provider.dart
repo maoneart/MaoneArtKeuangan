@@ -70,6 +70,12 @@ final creditsProvider = FutureProvider<List<CreditModel>>((ref) async {
   return await db.getCredits();
 });
 
+// 7. Anggaran Bulanan (Budgeting) Provider
+final budgetsProvider = FutureProvider<Map<int, double>>((ref) async {
+  final db = ref.watch(databaseProvider);
+  return await db.getBudgets();
+});
+
 // Notifier untuk memicu refresh data global
 class FinancialController extends StateNotifier<AsyncValue<void>> {
   final Ref ref;
@@ -383,7 +389,20 @@ class FinancialController extends StateNotifier<AsyncValue<void>> {
     ref.invalidate(debtsProvider);
     ref.invalidate(savingsProvider);
     ref.invalidate(creditsProvider);
+    ref.invalidate(budgetsProvider);
     ref.invalidate(categoriesProvider);
+  }
+
+  Future<void> saveBudget(int categoryId, double limit) async {
+    final db = ref.read(databaseProvider);
+    await db.upsertBudget(categoryId, limit);
+    ref.invalidate(budgetsProvider);
+  }
+
+  Future<void> deleteBudget(int categoryId) async {
+    final db = ref.read(databaseProvider);
+    await db.deleteBudget(categoryId);
+    ref.invalidate(budgetsProvider);
   }
 
   Future<void> addCredit(CreditModel credit) async {
