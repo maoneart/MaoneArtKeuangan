@@ -285,6 +285,16 @@ class FinancialController extends StateNotifier<AsyncValue<void>> {
     }
   }
 
+  Future<void> updateTransaction(TransactionModel transaction) async {
+    try {
+      final db = ref.read(databaseProvider);
+      await db.updateTransaction(transaction);
+      PhpMyAdminService.updateTransactionRemote(transaction).ignore();
+      _refreshAll();
+      _autoSyncToPhpMyAdmin();
+    } catch (_) {}
+  }
+
   Future<void> deleteTransaction(int id) async {
     try {
       final db = ref.read(databaseProvider);

@@ -405,14 +405,200 @@ class DatabaseHelper {
     return await db.insert('transaksi', transaction.toMap());
   }
 
+  Future<void> _syncLinkedRecordsOnTxChange(
+    Transaction txn, {
+    required Map<String, Object?> oldTx,
+    double? newAmount,
+    String? newDate,
+    String? newNote,
+    required bool isDelete,
+  }) async {
+    final oldNote = (oldTx['keterangan'] ?? '').toString().trim();
+    final oldAmount = (oldTx['jumlah'] as num?)?.toDouble() ?? 0.0;
+    final oldDate = (oldTx['tanggal'] ?? '').toString();
+    final oldType = (oldTx['tipe'] ?? '').toString();
+    if (oldAmount <= 0 || oldNote.isEmpty) return;
+
+    // delta > 0: nominal bayar bertambah -> sisa hutang / limit terpakai berkurang
+    // delta < 0: nominal bayar berkurang -> sisa hutang / limit terpakai bertambah
+    final delta = isDelete ? -oldAmount : ((newAmount ?? oldAmount) - oldAmount);
+
+    // 1. Cek apakah pembayaran Kartu Kredit / Paylater
+    final creditMatch = RegExp(r'^Bayar (Kartu Kredit|Paylater) \((.+?)\):\s*(.*)$').firstMatch(oldNote);
+    if (oldType == 'pengeluaran' && creditMatch != null) {
+      final namaAkun = creditMatch.group(2)!.trim();
+      final oldKetBayar = creditMatch.group(3)!.trim();
+
+      final kreditRows = await txn.rawQuery(
+        'SELECT * FROM kredit_paylater WHERE LOWER(nama_akun) = LOWER(?) LIMIT 1',
+        [namaAkun],
+      );
+      if (kreditRows.isNotEmpty) {
+        final akun = CreditModel.fromMap(kreditRows.first);
+        final riwayatRows = await txn.rawQuery(
+          '''
+          SELECT id FROM riwayat_kredit
+          WHERE id_kredit = ? AND tipe_aksi = 'bayar' AND ABS(jumlah - ?) < 0.01 AND tanggal = ?
+          ORDER BY CASE WHEN keterangan = ? THEN 0 ELSE 1 END, id DESC
+          LIMIT 1
+          ''',
+          [akun.id, oldAmount, oldDate, oldKetBayar],
+        );
+
+        if (riwayatRows.isNotEmpty) {
+          final riwayatId = riwayatRows.first['id'];
+          if (isDelete) {
+            await txn.delete('riwayat_kredit', where: 'id = ?', whereArgs: [riwayatId]);
+          } else {
+            String updatedKet = oldKetBayar;
+            if (newNote != null) {
+              final newCreditMatch = RegExp(r'^Bayar (?:Kartu Kredit|Paylater) \(.+?\):\s*(.*)$').firstMatch(newNote.trim());
+              if (newCreditMatch != null) {
+                updatedKet = newCreditMatch.group(1)!.trim();
+              } else if (newNote.trim().isNotEmpty) {
+                updatedKet = newNote.trim();
+              }
+            }
+            await txn.update(
+              'riwayat_kredit',
+              {
+                'jumlah': newAmount ?? oldAmount,
+                'tanggal': newDate ?? oldDate,
+                'keterangan': updatedKet.isEmpty ? 'Pembayaran Tagihan' : updatedKet,
+              },
+              where: 'id = ?',
+              whereArgs: [riwayatId],
+            );
+          }
+        }
+
+        final updatedTerpakai = (akun.limitTerpakai - delta).clamp(0.0, akun.totalLimit);
+        await txn.update(
+          'kredit_paylater',
+          {'limit_terpakai': updatedTerpakai},
+          where: 'id = ?',
+          whereArgs: [akun.id],
+        );
+      }
+      return;
+    }
+
+    // 2. Cek apakah pembayaran Hutang / Piutang
+    String? debtorName;
+    String? oldDebtNote;
+    final flutterDebtMatch = RegExp(
+      r'^(?:Pelunasan/Cicilan Hutang ke|Penerimaan Piutang dari)\s+(.+?)(?:\s+\((.*)\))?$',
+    ).firstMatch(oldNote);
+    final webDebtMatch = RegExp(
+      r'^Bayar\s+.+?\s+\((.+?)\):\s*(.*)$',
+    ).firstMatch(oldNote);
+
+    if (flutterDebtMatch != null) {
+      debtorName = flutterDebtMatch.group(1)?.trim();
+      oldDebtNote = flutterDebtMatch.group(2)?.trim() ?? '';
+    } else if (webDebtMatch != null) {
+      debtorName = webDebtMatch.group(1)?.trim();
+      oldDebtNote = webDebtMatch.group(2)?.trim() ?? '';
+    }
+
+    if (debtorName != null && debtorName.isNotEmpty) {
+      final debtRows = await txn.rawQuery(
+        'SELECT * FROM hutang WHERE LOWER(nama_penghutang) = LOWER(?) LIMIT 1',
+        [debtorName],
+      );
+      if (debtRows.isNotEmpty) {
+        final debt = debtRows.first;
+        final debtId = debt['id'] as int;
+        final totalDebt = double.tryParse(debt['total_hutang']?.toString() ?? '0') ?? 0.0;
+        final currentRemaining = double.tryParse(debt['sisa_hutang']?.toString() ?? '0') ?? 0.0;
+
+        final payRows = await txn.rawQuery(
+          '''
+          SELECT id FROM pembayaran_hutang
+          WHERE id_hutang = ? AND ABS(jumlah_bayar - ?) < 0.01 AND tanggal_bayar = ?
+          ORDER BY CASE WHEN COALESCE(keterangan, '') = ? THEN 0 ELSE 1 END, id DESC
+          LIMIT 1
+          ''',
+          [debtId, oldAmount, oldDate, oldDebtNote ?? ''],
+        );
+
+        if (payRows.isNotEmpty) {
+          final payId = payRows.first['id'];
+          if (isDelete) {
+            await txn.delete('pembayaran_hutang', where: 'id = ?', whereArgs: [payId]);
+          } else {
+            String? updatedDebtNote = oldDebtNote;
+            if (newNote != null) {
+              final m1 = RegExp(r'^(?:Pelunasan/Cicilan Hutang ke|Penerimaan Piutang dari)\s+.+?\s+\((.*)\)$').firstMatch(newNote.trim());
+              final m2 = RegExp(r'^Bayar\s+.+?\s+\(.+?\):\s*(.*)$').firstMatch(newNote.trim());
+              if (m1 != null) {
+                updatedDebtNote = m1.group(1)?.trim();
+              } else if (m2 != null) {
+                updatedDebtNote = m2.group(1)?.trim();
+              }
+            }
+            await txn.update(
+              'pembayaran_hutang',
+              {
+                'jumlah_bayar': newAmount ?? oldAmount,
+                'tanggal_bayar': newDate ?? oldDate,
+                if (updatedDebtNote != null) 'keterangan': updatedDebtNote,
+              },
+              where: 'id = ?',
+              whereArgs: [payId],
+            );
+          }
+        }
+
+        final maxLimit = totalDebt > 0 ? totalDebt : double.infinity;
+        final newRemaining = (currentRemaining - delta).clamp(0.0, maxLimit);
+        final newStatus = newRemaining <= 0 ? 'lunas' : 'belum_lunas';
+        await txn.update(
+          'hutang',
+          {
+            'sisa_hutang': newRemaining,
+            'status': newStatus,
+          },
+          where: 'id = ?',
+          whereArgs: [debtId],
+        );
+      }
+    }
+  }
+
   Future<int> updateTransaction(TransactionModel transaction) async {
     final db = await database;
-    return await db.update('transaksi', transaction.toMap(), where: 'id = ?', whereArgs: [transaction.id]);
+    return await db.transaction((txn) async {
+      if (transaction.id != null) {
+        final rows = await txn.query('transaksi', where: 'id = ?', whereArgs: [transaction.id]);
+        if (rows.isNotEmpty) {
+          await _syncLinkedRecordsOnTxChange(
+            txn,
+            oldTx: rows.first,
+            newAmount: transaction.amount,
+            newDate: transaction.date.toIso8601String().substring(0, 10),
+            newNote: transaction.note,
+            isDelete: false,
+          );
+        }
+      }
+      return await txn.update('transaksi', transaction.toMap(), where: 'id = ?', whereArgs: [transaction.id]);
+    });
   }
 
   Future<int> deleteTransaction(int id) async {
     final db = await database;
-    return await db.delete('transaksi', where: 'id = ?', whereArgs: [id]);
+    return await db.transaction((txn) async {
+      final rows = await txn.query('transaksi', where: 'id = ?', whereArgs: [id]);
+      if (rows.isNotEmpty) {
+        await _syncLinkedRecordsOnTxChange(
+          txn,
+          oldTx: rows.first,
+          isDelete: true,
+        );
+      }
+      return await txn.delete('transaksi', where: 'id = ?', whereArgs: [id]);
+    });
   }
 
   // ==================== FINANCIAL SUMMARY ====================

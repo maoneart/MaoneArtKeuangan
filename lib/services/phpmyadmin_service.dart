@@ -186,6 +186,35 @@ class PhpMyAdminService {
     return false;
   }
 
+  // Update transaksi di phpMyAdmin secara real-time
+  static Future<bool> updateTransactionRemote(TransactionModel tx) async {
+    if (tx.id == null) return false;
+    final base = await getServerUrl();
+    final candidates = await getCandidateUrls(base);
+    final body = jsonEncode({
+      'id': tx.id,
+      'date': tx.date.toIso8601String().substring(0, 10),
+      'type': tx.type,
+      'categoryId': tx.categoryId,
+      'amount': tx.amount,
+      'note': tx.note ?? '',
+    });
+    for (final cand in candidates) {
+      try {
+        final url = Uri.parse('$cand/transaksi.php');
+        final res = await http.put(
+          url,
+          headers: {'Content-Type': 'application/json'},
+          body: body,
+        ).timeout(const Duration(seconds: 4));
+        if (res.statusCode == 200) {
+          return true;
+        }
+      } catch (_) {}
+    }
+    return false;
+  }
+
   // Hapus transaksi dari phpMyAdmin secara real-time
   static Future<bool> deleteTransactionRemote(int id) async {
     final base = await getServerUrl();
