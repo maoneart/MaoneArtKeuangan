@@ -1672,7 +1672,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
 
   Future<void> _openHistorySheet({int? idKredit, String? title}) async {
     final db = ref.read(databaseProvider);
-    final history = await db.getCreditHistory(idKredit: idKredit);
+    var history = await db.getCreditHistory(idKredit: idKredit);
     if (!mounted) return;
 
     showModalBottomSheet(
@@ -1681,85 +1681,110 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
       useSafeArea: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (ctx) => SafeArea(
-        top: false,
-        child: DraggableScrollableSheet(
-          expand: false,
-          initialChildSize: 0.65,
-          maxChildSize: 0.9,
-          minChildSize: 0.4,
-          builder: (_, scrollCtrl) {
-            final navBottom = MediaQuery.of(ctx).viewPadding.bottom;
-            return Padding(
-              padding: EdgeInsets.fromLTRB(20, 12, 20, navBottom + 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _sheetHandle(),
-                  Text(
-                    title != null ? 'Riwayat • $title' : 'Mutasi Paylater & Kartu Kredit',
-                    style: GoogleFonts.inter(fontSize: 17, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A)),
-                  ),
-                  const SizedBox(height: 12),
-                  Expanded(
-                    child: history.isEmpty
-                        ? Center(
-                            child: Text('Belum ada riwayat mutasi.', style: GoogleFonts.inter(color: const Color(0xFF64748B))),
-                          )
-                        : ListView.separated(
-                            controller: scrollCtrl,
-                            itemCount: history.length,
-                            separatorBuilder: (_, __) => Divider(height: 16, color: Colors.black.withValues(alpha: 0.06)),
-                            itemBuilder: (_, idx) {
-                              final h = history[idx];
-                              final isPakai = h.tipeAksi == 'pakai';
-                              final isBayar = h.tipeAksi == 'bayar';
-                              final color = isPakai ? _iosRed : (isBayar ? const Color(0xFF059669) : _iosBlue);
-                              final label = isPakai ? 'Pemakaian' : (isBayar ? 'Bayar Tagihan' : 'Edit Limit');
-                              final prefix = isPakai ? '-' : (isBayar ? '+' : '');
-                              return Row(
-                                children: [
-                                  Container(
-                                    width: 38,
-                                    height: 38,
-                                    decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(11)),
-                                    child: Icon(
-                                      isPakai
-                                          ? Icons.shopping_cart_rounded
-                                          : (isBayar ? Icons.check_circle_rounded : Icons.tune_rounded),
-                                      color: color,
-                                      size: 18,
+      builder: (ctx) => StatefulBuilder(
+        builder: (sheetCtx, setSheetState) => SafeArea(
+          top: false,
+          child: DraggableScrollableSheet(
+            expand: false,
+            initialChildSize: 0.65,
+            maxChildSize: 0.9,
+            minChildSize: 0.4,
+            builder: (_, scrollCtrl) {
+              final navBottom = MediaQuery.of(ctx).viewPadding.bottom;
+              return Padding(
+                padding: EdgeInsets.fromLTRB(20, 12, 20, navBottom + 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _sheetHandle(),
+                    Text(
+                      title != null ? 'Riwayat • $title' : 'Mutasi Paylater & Kartu Kredit',
+                      style: GoogleFonts.inter(fontSize: 17, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A)),
+                    ),
+                    const SizedBox(height: 12),
+                    Expanded(
+                      child: history.isEmpty
+                          ? Center(
+                              child: Text('Belum ada riwayat mutasi.', style: GoogleFonts.inter(color: const Color(0xFF64748B))),
+                            )
+                          : ListView.separated(
+                              controller: scrollCtrl,
+                              itemCount: history.length,
+                              separatorBuilder: (_, __) => Divider(height: 16, color: Colors.black.withValues(alpha: 0.06)),
+                              itemBuilder: (_, idx) {
+                                final h = history[idx];
+                                final isPakai = h.tipeAksi == 'pakai';
+                                final isBayar = h.tipeAksi == 'bayar';
+                                final color = isPakai ? _iosRed : (isBayar ? const Color(0xFF059669) : _iosBlue);
+                                final label = isPakai ? 'Pemakaian' : (isBayar ? 'Bayar Tagihan' : 'Edit Limit');
+                                final prefix = isPakai ? '-' : (isBayar ? '+' : '');
+                                return Row(
+                                  children: [
+                                    Container(
+                                      width: 38,
+                                      height: 38,
+                                      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(11)),
+                                      child: Icon(
+                                        isPakai
+                                            ? Icons.shopping_cart_rounded
+                                            : (isBayar ? Icons.check_circle_rounded : Icons.tune_rounded),
+                                        color: color,
+                                        size: 18,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          title == null && h.namaAkun != null ? '$label • ${h.namaAkun}' : label,
-                                          style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFF0F172A)),
-                                        ),
-                                        Text(
-                                          '${h.tanggal}${h.keterangan != null && h.keterangan!.isNotEmpty ? ' • ${h.keterangan}' : ''}',
-                                          style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF64748B)),
-                                        ),
-                                      ],
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            title == null && h.namaAkun != null ? '$label • ${h.namaAkun}' : label,
+                                            style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFF0F172A)),
+                                          ),
+                                          Text(
+                                            '${h.tanggal}${h.keterangan != null && h.keterangan!.isNotEmpty ? ' • ${h.keterangan}' : ''}',
+                                            style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF64748B)),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                  Text(
-                                    '$prefix${CurrencyFormatter.formatRupiah(h.jumlah)}',
-                                    style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w800, color: color),
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
-                  ),
-                ],
-              ),
-            );
-          },
+                                    Text(
+                                      '$prefix${CurrencyFormatter.formatRupiah(h.jumlah)}',
+                                      style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w800, color: color),
+                                    ),
+                                    if (h.id != null) ...[
+                                      const SizedBox(width: 4),
+                                      IconButton(
+                                        icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFF94A3B8)),
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                                        onPressed: () async {
+                                          final ok = await MaoneArtModal.showConfirmModal(
+                                            context: sheetCtx,
+                                            title: 'Hapus Riwayat?',
+                                            message: 'Hapus catatan riwayat $label sebesar ${CurrencyFormatter.formatRupiah(h.jumlah)} ini?',
+                                            confirmText: 'Hapus',
+                                            cancelText: 'Batal',
+                                            isDanger: true,
+                                          );
+                                          if (ok == true) {
+                                            await db.deleteCreditHistoryItem(h.id!);
+                                            final refreshed = await db.getCreditHistory(idKredit: idKredit);
+                                            setSheetState(() => history = refreshed);
+                                          }
+                                        },
+                                      ),
+                                    ],
+                                  ],
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

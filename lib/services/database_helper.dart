@@ -426,39 +426,55 @@ class DatabaseHelper {
     // 1. Cek apakah pembayaran Kartu Kredit / Paylater
     final creditMatch = RegExp(r'^Bayar (Kartu Kredit|Paylater) \((.+?)\):\s*(.*)$').firstMatch(oldNote);
     if (oldType == 'pengeluaran' && creditMatch != null) {
-      final namaAkun = creditMatch.group(2)!.trim();
+      final namaAkunLama = creditMatch.group(2)!.trim();
       final oldKetBayar = creditMatch.group(3)!.trim();
 
-      final kreditRows = await txn.rawQuery(
+      String namaAkunBaru = namaAkunLama;
+      String updatedKet = oldKetBayar;
+      if (!isDelete && newNote != null) {
+        final newCreditMatch = RegExp(r'^Bayar (Kartu Kredit|Paylater) \((.+?)\):\s*(.*)$').firstMatch(newNote.trim());
+        if (newCreditMatch != null) {
+          namaAkunBaru = newCreditMatch.group(2)!.trim();
+          updatedKet = newCreditMatch.group(3)!.trim();
+        } else if (newNote.trim().isNotEmpty) {
+          updatedKet = newNote.trim();
+        }
+      }
+
+      final kreditLamaRows = await txn.rawQuery(
         'SELECT * FROM kredit_paylater WHERE LOWER(nama_akun) = LOWER(?) LIMIT 1',
-        [namaAkun],
+        [namaAkunLama],
       );
-      if (kreditRows.isNotEmpty) {
-        final akun = CreditModel.fromMap(kreditRows.first);
+
+      final switchedCard = !isDelete && namaAkunBaru.toLowerCase() != namaAkunLama.toLowerCase();
+
+      if (kreditLamaRows.isNotEmpty) {
+        final akunLama = CreditModel.fromMap(kreditLamaRows.first);
         final riwayatRows = await txn.rawQuery(
           '''
           SELECT id FROM riwayat_kredit
-          WHERE id_kredit = ? AND tipe_aksi = 'bayar' AND ABS(jumlah - ?) < 0.01 AND tanggal = ?
-          ORDER BY CASE WHEN keterangan = ? THEN 0 ELSE 1 END, id DESC
+          WHERE id_kredit = ? AND tipe_aksi = 'bayar' AND ABS(jumlah - ?) < 0.01
+          ORDER BY CASE WHEN tanggal = ? THEN 0 ELSE 1 END,
+                   CASE WHEN COALESCE(keterangan, '') = ? THEN 0 ELSE 1 END,
+                   id DESC
           LIMIT 1
           ''',
-          [akun.id, oldAmount, oldDate, oldKetBayar],
+          [akunLama.id, oldAmount, oldDate, oldKetBayar],
         );
 
-        if (riwayatRows.isNotEmpty) {
-          final riwayatId = riwayatRows.first['id'];
-          if (isDelete) {
-            await txn.delete('riwayat_kredit', where: 'id = ?', whereArgs: [riwayatId]);
-          } else {
-            String updatedKet = oldKetBayar;
-            if (newNote != null) {
-              final newCreditMatch = RegExp(r'^Bayar (?:Kartu Kredit|Paylater) \(.+?\):\s*(.*)$').firstMatch(newNote.trim());
-              if (newCreditMatch != null) {
-                updatedKet = newCreditMatch.group(1)!.trim();
-              } else if (newNote.trim().isNotEmpty) {
-                updatedKet = newNote.trim();
-              }
-            }
+        if (isDelete || switchedCard) {
+          if (riwayatRows.isNotEmpty) {
+            await txn.delete('riwayat_kredit', where: 'id = ?', whereArgs: [riwayatRows.first['id']]);
+          }
+          final restoredTerpakai = (akunLama.limitTerpakai + oldAmount).clamp(0.0, akunLama.totalLimit);
+          await txn.update(
+            'kredit_paylater',
+            {'limit_terpakai': restoredTerpakai},
+            where: 'id = ?',
+            whereArgs: [akunLama.id],
+          );
+        } else {
+          if (riwayatRows.isNotEmpty) {
             await txn.update(
               'riwayat_kredit',
               {
@@ -467,18 +483,45 @@ class DatabaseHelper {
                 'keterangan': updatedKet.isEmpty ? 'Pembayaran Tagihan' : updatedKet,
               },
               where: 'id = ?',
-              whereArgs: [riwayatId],
+              whereArgs: [riwayatRows.first['id']],
             );
           }
+          final updatedTerpakai = (akunLama.limitTerpakai - delta).clamp(0.0, akunLama.totalLimit);
+          await txn.update(
+            'kredit_paylater',
+            {'limit_terpakai': updatedTerpakai},
+            where: 'id = ?',
+            whereArgs: [akunLama.id],
+          );
         }
+      }
 
-        final updatedTerpakai = (akun.limitTerpakai - delta).clamp(0.0, akun.totalLimit);
-        await txn.update(
-          'kredit_paylater',
-          {'limit_terpakai': updatedTerpakai},
-          where: 'id = ?',
-          whereArgs: [akun.id],
+      // Jika user mengganti kartu tujuan saat edit, terapkan pembayaran ke kartu baru
+      if (switchedCard) {
+        final kreditBaruRows = await txn.rawQuery(
+          'SELECT * FROM kredit_paylater WHERE LOWER(nama_akun) = LOWER(?) LIMIT 1',
+          [namaAkunBaru],
         );
+        if (kreditBaruRows.isNotEmpty) {
+          final akunBaru = CreditModel.fromMap(kreditBaruRows.first);
+          final amtBaru = newAmount ?? oldAmount;
+          final terpakaiBaru = (akunBaru.limitTerpakai - amtBaru).clamp(0.0, akunBaru.totalLimit);
+          await txn.update(
+            'kredit_paylater',
+            {'limit_terpakai': terpakaiBaru},
+            where: 'id = ?',
+            whereArgs: [akunBaru.id],
+          );
+          await txn.insert('riwayat_kredit', {
+            'id_kredit': akunBaru.id,
+            'tipe_aksi': 'bayar',
+            'jumlah': amtBaru,
+            'limit_sebelum': akunBaru.totalLimit,
+            'limit_sesudah': akunBaru.totalLimit,
+            'tanggal': newDate ?? oldDate,
+            'keterangan': updatedKet.isEmpty ? 'Pembayaran Tagihan' : updatedKet,
+          });
+        }
       }
       return;
     }
@@ -515,8 +558,10 @@ class DatabaseHelper {
         final payRows = await txn.rawQuery(
           '''
           SELECT id FROM pembayaran_hutang
-          WHERE id_hutang = ? AND ABS(jumlah_bayar - ?) < 0.01 AND tanggal_bayar = ?
-          ORDER BY CASE WHEN COALESCE(keterangan, '') = ? THEN 0 ELSE 1 END, id DESC
+          WHERE id_hutang = ? AND ABS(jumlah_bayar - ?) < 0.01
+          ORDER BY CASE WHEN tanggal_bayar = ? THEN 0 ELSE 1 END,
+                   CASE WHEN COALESCE(keterangan, '') = ? THEN 0 ELSE 1 END,
+                   id DESC
           LIMIT 1
           ''',
           [debtId, oldAmount, oldDate, oldDebtNote ?? ''],
@@ -604,8 +649,10 @@ class DatabaseHelper {
         final depRows = await txn.rawQuery(
           '''
           SELECT id FROM setoran_tabungan
-          WHERE id_tabungan = ? AND ABS(jumlah_setor - ?) < 0.01 AND tanggal_setor = ?
-          ORDER BY CASE WHEN COALESCE(keterangan, '') = ? THEN 0 ELSE 1 END, id DESC
+          WHERE id_tabungan = ? AND ABS(jumlah_setor - ?) < 0.01
+          ORDER BY CASE WHEN tanggal_setor = ? THEN 0 ELSE 1 END,
+                   CASE WHEN COALESCE(keterangan, '') = ? THEN 0 ELSE 1 END,
+                   id DESC
           LIMIT 1
           ''',
           [savingId, oldAmount, oldDate, oldSavingNote ?? ''],
@@ -1373,6 +1420,11 @@ class DatabaseHelper {
     final db = await database;
     await db.delete('riwayat_kredit', where: 'id_kredit = ?', whereArgs: [idKredit]);
     await db.delete('kredit_paylater', where: 'id = ?', whereArgs: [idKredit]);
+  }
+
+  Future<void> deleteCreditHistoryItem(int historyId) async {
+    final db = await database;
+    await db.delete('riwayat_kredit', where: 'id = ?', whereArgs: [historyId]);
   }
 
   Future<List<CreditHistoryModel>> getCreditHistory({int? idKredit}) async {

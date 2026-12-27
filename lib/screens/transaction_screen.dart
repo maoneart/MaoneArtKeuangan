@@ -4,6 +4,7 @@ import '../widgets/ios_mesh_background.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../models/category_model.dart';
+import '../models/credit_model.dart';
 import '../models/transaction_model.dart';
 import '../providers/financial_provider.dart';
 import '../utils/app_theme.dart';
@@ -396,17 +397,31 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
     final amountCtrl = TextEditingController(
       text: tx.amount.toStringAsFixed(0),
     );
-    final noteCtrl = TextEditingController(text: tx.note ?? '');
+    final noteText = (tx.note ?? '').trim();
+    final creditMatch = RegExp(r'^Bayar (Kartu Kredit|Paylater) \((.+?)\):\s*(.*)$').firstMatch(noteText);
+    final isCreditPayment = tx.type == 'pengeluaran' && creditMatch != null;
+
+    final noteCtrl = TextEditingController(
+      text: isCreditPayment ? creditMatch.group(3)!.trim() : noteText,
+    );
     String selectedType = tx.type;
     int selectedCategoryId = tx.categoryId;
     DateTime selectedDate = tx.date;
 
-    final noteText = (tx.note ?? '').trim();
     final isLinkedPayment = RegExp(
       r'^(Bayar (Kartu Kredit|Paylater) \(.+?\):|Pelunasan/Cicilan Hutang ke |Penerimaan Piutang dari |Bayar .+? \(.+?\):|Setor Tabungan Impian[: ]|Setoran Awal Tabungan:)',
     ).hasMatch(noteText);
 
     final categories = await ref.read(categoriesProvider.future);
+    final credits = isCreditPayment ? await ref.read(creditsProvider.future) : <CreditModel>[];
+    CreditModel? selectedCredit;
+    if (isCreditPayment && credits.isNotEmpty) {
+      final currentCardName = creditMatch.group(2)!.trim().toLowerCase();
+      selectedCredit = credits.firstWhere(
+        (c) => c.namaAkun.trim().toLowerCase() == currentCardName,
+        orElse: () => credits.first,
+      );
+    }
 
     if (!mounted) return;
     await showModalBottomSheet(
@@ -452,7 +467,7 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Edit Transaksi',
+                          isCreditPayment ? 'Edit Bayar Kartu / Paylater' : 'Edit Transaksi',
                           style: GoogleFonts.inter(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -481,7 +496,9 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Perubahan nominal & tanggal otomatis menyinkronkan saldo & riwayat Hutang / Kartu Kredit.',
+                                isCreditPayment
+                                    ? 'Ubah kartu, nominal, atau tanggal — limit & riwayat kartu akan otomatis tersinkron.'
+                                    : 'Perubahan nominal & tanggal otomatis menyinkronkan saldo & riwayat Hutang / Tabungan.',
                                 style: GoogleFonts.inter(fontSize: 11.5, color: AppTheme.bluePrimary, fontWeight: FontWeight.w600),
                               ),
                             ),
@@ -489,54 +506,89 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                         ),
                       ),
                     ],
-                    // Tipe Toggle
-                    Row(
-                      children: [
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () => setModalState(() => selectedType = 'pengeluaran'),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 11),
-                              decoration: BoxDecoration(
-                                color: selectedType == 'pengeluaran' ? AppTheme.redMain : Colors.grey.shade100,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                'Pengeluaran',
-                                style: GoogleFonts.inter(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                  color: selectedType == 'pengeluaran' ? Colors.white : AppTheme.textMuted,
+                    if (isCreditPayment && credits.isNotEmpty) ...[
+                      Text('Kartu Kredit / Paylater', style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textMuted)),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF4F7FC),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<int>(
+                            isExpanded: true,
+                            value: selectedCredit?.id,
+                            items: credits.map((CreditModel c) {
+                              final badge = c.isKartuKredit ? 'Kartu Kredit' : 'Paylater';
+                              return DropdownMenuItem<int>(
+                                value: c.id,
+                                child: Text(
+                                  '$badge • ${c.namaAkun}',
+                                  style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.textDark),
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (val) {
+                              if (val != null) {
+                                setModalState(() {
+                                  selectedCredit = credits.firstWhere((c) => c.id == val);
+                                });
+                              }
+                            },
+                          ),
+                        ),
+                      ),
+                    ] else ...[
+                      // Tipe Toggle
+                      Row(
+                        children: [
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => setModalState(() => selectedType = 'pengeluaran'),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 11),
+                                decoration: BoxDecoration(
+                                  color: selectedType == 'pengeluaran' ? AppTheme.redMain : Colors.grey.shade100,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  'Pengeluaran',
+                                  style: GoogleFonts.inter(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                    color: selectedType == 'pengeluaran' ? Colors.white : AppTheme.textMuted,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () => setModalState(() => selectedType = 'pemasukan'),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 11),
-                              decoration: BoxDecoration(
-                                color: selectedType == 'pemasukan' ? AppTheme.greenMain : Colors.grey.shade100,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                'Pemasukan',
-                                style: GoogleFonts.inter(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                  color: selectedType == 'pemasukan' ? Colors.white : AppTheme.textMuted,
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => setModalState(() => selectedType = 'pemasukan'),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 11),
+                                decoration: BoxDecoration(
+                                  color: selectedType == 'pemasukan' ? AppTheme.greenMain : Colors.grey.shade100,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  'Pemasukan',
+                                  style: GoogleFonts.inter(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                    color: selectedType == 'pemasukan' ? Colors.white : AppTheme.textMuted,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 14),
                     Text('Nominal (Rp)', style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textMuted)),
                     const SizedBox(height: 6),
@@ -587,42 +639,47 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Text('Kategori', style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textMuted)),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF4F7FC),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<int>(
-                          isExpanded: true,
-                          value: filteredCats.any((c) => c.id == selectedCategoryId)
-                              ? selectedCategoryId
-                              : (filteredCats.isNotEmpty ? filteredCats.first.id : null),
-                          items: filteredCats.map((CategoryModel cat) {
-                            return DropdownMenuItem<int>(
-                              value: cat.id,
-                              child: Text(cat.name, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600)),
-                            );
-                          }).toList(),
-                          onChanged: (val) {
-                            if (val != null) setModalState(() => selectedCategoryId = val);
-                          },
+                    if (!isCreditPayment) ...[
+                      const SizedBox(height: 12),
+                      Text('Kategori', style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textMuted)),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF4F7FC),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<int>(
+                            isExpanded: true,
+                            value: filteredCats.any((c) => c.id == selectedCategoryId)
+                                ? selectedCategoryId
+                                : (filteredCats.isNotEmpty ? filteredCats.first.id : null),
+                            items: filteredCats.map((CategoryModel cat) {
+                              return DropdownMenuItem<int>(
+                                value: cat.id,
+                                child: Text(cat.name, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600)),
+                              );
+                            }).toList(),
+                            onChanged: (val) {
+                              if (val != null) setModalState(() => selectedCategoryId = val);
+                            },
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                     const SizedBox(height: 12),
-                    Text('Keterangan', style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textMuted)),
+                    Text(
+                      isCreditPayment ? 'Catatan Pembayaran' : 'Keterangan',
+                      style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textMuted),
+                    ),
                     const SizedBox(height: 6),
                     TextField(
                       controller: noteCtrl,
                       maxLines: 2,
                       style: GoogleFonts.inter(fontSize: 14, color: AppTheme.textDark),
                       decoration: InputDecoration(
-                        hintText: 'Catatan transaksi...',
+                        hintText: isCreditPayment ? 'Misal: Pembayaran Tagihan Desember' : 'Catatan transaksi...',
                         filled: true,
                         fillColor: const Color(0xFFF4F7FC),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
@@ -656,13 +713,19 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                                   );
                                   return;
                                 }
+                                String finalNote = noteCtrl.text.trim();
+                                if (isCreditPayment && selectedCredit != null) {
+                                  final label = selectedCredit!.isKartuKredit ? 'Kartu Kredit' : 'Paylater';
+                                  final cleanKet = finalNote.isEmpty ? 'Pembayaran Tagihan' : finalNote;
+                                  finalNote = 'Bayar $label (${selectedCredit!.namaAkun}): $cleanKet';
+                                }
                                 final updated = TransactionModel(
                                   id: tx.id,
                                   date: selectedDate,
-                                  type: selectedType,
+                                  type: isCreditPayment ? 'pengeluaran' : selectedType,
                                   categoryId: selectedCategoryId,
                                   amount: parsedAmount,
-                                  note: noteCtrl.text.trim(),
+                                  note: finalNote,
                                 );
                                 await ref.read(financialControllerProvider.notifier).updateTransaction(updated);
                                 if (ctx.mounted) Navigator.pop(ctx);
