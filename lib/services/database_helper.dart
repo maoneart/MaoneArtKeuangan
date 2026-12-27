@@ -278,7 +278,31 @@ class DatabaseHelper {
 
   Future<int> deleteCategory(int id) async {
     final db = await database;
-    return await db.delete('kategori', where: 'id = ?', whereArgs: [id]);
+    return await db.transaction((txn) async {
+      final catRows = await txn.query('kategori', where: 'id = ?', whereArgs: [id]);
+      if (catRows.isNotEmpty) {
+        final tipe = (catRows.first['tipe'] ?? 'pengeluaran').toString();
+        final fallbackRows = await txn.rawQuery(
+          '''
+          SELECT id FROM kategori
+          WHERE id != ? AND tipe = ?
+          ORDER BY CASE WHEN LOWER(nama_kategori) LIKE '%lain%' THEN 0 ELSE 1 END, id ASC
+          LIMIT 1
+          ''',
+          [id, tipe],
+        );
+        if (fallbackRows.isNotEmpty) {
+          final fallbackId = fallbackRows.first['id'] as int;
+          await txn.update(
+            'transaksi',
+            {'id_kategori': fallbackId},
+            where: 'id_kategori = ?',
+            whereArgs: [id],
+          );
+        }
+      }
+      return await txn.delete('kategori', where: 'id = ?', whereArgs: [id]);
+    });
   }
 
   // ==================== TRANSAKSI CRUD ====================
@@ -401,8 +425,22 @@ class DatabaseHelper {
   }
 
   Future<int> insertTransaction(TransactionModel transaction) async {
+    if (transaction.amount <= 0) {
+      throw Exception('Nominal transaksi harus lebih dari 0');
+    }
     final db = await database;
-    return await db.insert('transaksi', transaction.toMap());
+    return await db.transaction((txn) async {
+      if (transaction.isExpense) {
+        final inRows = await txn.rawQuery("SELECT COALESCE(SUM(jumlah), 0) as total FROM transaksi WHERE tipe = 'pemasukan'");
+        final outRows = await txn.rawQuery("SELECT COALESCE(SUM(jumlah), 0) as total FROM transaksi WHERE tipe = 'pengeluaran'");
+        final saldoKas = ((inRows.first['total'] as num?)?.toDouble() ?? 0.0) -
+            ((outRows.first['total'] as num?)?.toDouble() ?? 0.0);
+        if (transaction.amount > saldoKas + 0.01) {
+          throw Exception('Saldo kas tidak mencukupi untuk pengeluaran ini');
+        }
+      }
+      return await txn.insert('transaksi', transaction.toMap());
+    });
   }
 
   Future<void> _syncLinkedRecordsOnTxChange(
@@ -1074,13 +1112,15 @@ class DatabaseHelper {
 
   Future<void> resetAllTransactionsData() async {
     final db = await database;
+    await db.delete('riwayat_kredit');
+    await db.delete('kredit_paylater');
     await db.delete('pembayaran_hutang');
     await db.delete('hutang');
     await db.delete('setoran_tabungan');
     await db.delete('tabungan');
     await db.delete('transaksi');
     try {
-      await db.rawDelete("DELETE FROM sqlite_sequence WHERE name IN ('transaksi', 'hutang', 'tabungan', 'pembayaran_hutang', 'setoran_tabungan')");
+      await db.rawDelete("DELETE FROM sqlite_sequence WHERE name IN ('transaksi', 'hutang', 'tabungan', 'pembayaran_hutang', 'setoran_tabungan', 'kredit_paylater', 'riwayat_kredit')");
     } catch (_) {}
   }
 
