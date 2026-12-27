@@ -787,12 +787,24 @@ class _PayDebtModalState extends ConsumerState<PayDebtModal> {
       }
     }
 
-    await ref.read(financialControllerProvider.notifier).payDebt(
-      widget.debt.id!,
-      amount,
-      _paymentDate,
-      note: _noteController.text.trim().isEmpty ? null : _noteController.text.trim(),
-    );
+    try {
+      await ref.read(financialControllerProvider.notifier).payDebt(
+        widget.debt.id!,
+        amount,
+        _paymentDate,
+        note: _noteController.text.trim().isEmpty ? null : _noteController.text.trim(),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString().replaceFirst('Exception: ', '')),
+            backgroundColor: AppTheme.redMain,
+          ),
+        );
+      }
+      return;
+    }
 
     if (mounted) {
       Navigator.of(context).pop();

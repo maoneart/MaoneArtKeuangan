@@ -1762,13 +1762,16 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                                           final ok = await MaoneArtModal.showConfirmModal(
                                             context: sheetCtx,
                                             title: 'Hapus Riwayat?',
-                                            message: 'Hapus catatan riwayat $label sebesar ${CurrencyFormatter.formatRupiah(h.jumlah)} ini?',
+                                            message: 'Hapus catatan riwayat $label sebesar ${CurrencyFormatter.formatRupiah(h.jumlah)}? Limit terpakai & transaksi terkait akan otomatis disesuaikan.',
                                             confirmText: 'Hapus',
                                             cancelText: 'Batal',
                                             isDanger: true,
                                           );
                                           if (ok == true) {
                                             await db.deleteCreditHistoryItem(h.id!);
+                                            ref.invalidate(creditsProvider);
+                                            ref.invalidate(transactionsProvider);
+                                            ref.invalidate(financialSummaryProvider);
                                             final refreshed = await db.getCreditHistory(idKredit: idKredit);
                                             setSheetState(() => history = refreshed);
                                           }

@@ -845,9 +845,36 @@ class DatabaseHelper {
   }
 
   Future<void> addDebtPayment(int debtId, double amount, DateTime paymentDate, {String? note}) async {
+    if (amount <= 0) {
+      throw Exception('Nominal pembayaran harus lebih dari 0');
+    }
     final db = await database;
     await db.transaction((txn) async {
-      // 1. Simpan bukti pembayaran
+      // 1. Ambil & validasi data hutang terlebih dahulu
+      final debtMap = await txn.query('hutang', where: 'id = ?', whereArgs: [debtId]);
+      if (debtMap.isEmpty) {
+        throw Exception('Data hutang/piutang tidak ditemukan');
+      }
+
+      final debtorName = debtMap.first['nama_penghutang']?.toString() ?? 'Pihak Terkait';
+      final type = debtMap.first['tipe']?.toString() ?? 'hutang';
+      final currentRemaining = double.tryParse(debtMap.first['sisa_hutang']?.toString() ?? '0') ?? 0.0;
+
+      if (amount > currentRemaining + 0.01) {
+        throw Exception('Nominal bayar melebihi sisa ${type == 'hutang' ? 'hutang' : 'piutang'}');
+      }
+
+      if (type == 'hutang') {
+        final inRows = await txn.rawQuery("SELECT COALESCE(SUM(jumlah), 0) as total FROM transaksi WHERE tipe = 'pemasukan'");
+        final outRows = await txn.rawQuery("SELECT COALESCE(SUM(jumlah), 0) as total FROM transaksi WHERE tipe = 'pengeluaran'");
+        final saldoKas = ((inRows.first['total'] as num?)?.toDouble() ?? 0.0) -
+            ((outRows.first['total'] as num?)?.toDouble() ?? 0.0);
+        if (amount > saldoKas + 0.01) {
+          throw Exception('Saldo kas tidak mencukupi untuk pembayaran hutang ini');
+        }
+      }
+
+      // 2. Simpan bukti pembayaran
       await txn.insert('pembayaran_hutang', {
         'id_hutang': debtId,
         'tanggal_bayar': paymentDate.toIso8601String().substring(0, 10),
@@ -855,47 +882,43 @@ class DatabaseHelper {
         'keterangan': note,
       });
 
-      // 2. Ambil data hutang
-      final debtMap = await txn.query('hutang', where: 'id = ?', whereArgs: [debtId]);
-      if (debtMap.isNotEmpty) {
-        final debtorName = debtMap.first['nama_penghutang']?.toString() ?? 'Pihak Terkait';
-        final type = debtMap.first['tipe']?.toString() ?? 'hutang';
-        final currentRemaining = double.tryParse(debtMap.first['sisa_hutang']?.toString() ?? '0') ?? 0.0;
-        final newRemaining = (currentRemaining - amount).clamp(0.0, double.infinity);
-        final newStatus = newRemaining <= 0 ? 'lunas' : 'belum_lunas';
+      final newRemaining = (currentRemaining - amount).clamp(0.0, double.infinity);
+      final newStatus = newRemaining <= 0 ? 'lunas' : 'belum_lunas';
 
-        await txn.update('hutang', {
-          'sisa_hutang': newRemaining,
-          'status': newStatus,
-        }, where: 'id = ?', whereArgs: [debtId]);
+      await txn.update('hutang', {
+        'sisa_hutang': newRemaining,
+        'status': newStatus,
+      }, where: 'id = ?', whereArgs: [debtId]);
 
-        // 3. Otomatis Rekam ke Tabel Transaksi agar Saldo Kas Riil Terupdate
-        if (type == 'hutang') {
-          // Bayar Hutang -> Mengurangi Saldo Kas (Pengeluaran)
-          await txn.insert('transaksi', {
-            'tanggal': paymentDate.toIso8601String().substring(0, 10),
-            'tipe': 'pengeluaran',
-            'id_kategori': 8, // Tagihan & Pembayaran Hutang
-            'jumlah': amount,
-            'keterangan': 'Pelunasan/Cicilan Hutang ke $debtorName${note != null && note.isNotEmpty ? " ($note)" : ""}',
-          });
-        } else {
-          // Terima Piutang -> Menambah Saldo Kas (Pemasukan)
-          await txn.insert('transaksi', {
-            'tanggal': paymentDate.toIso8601String().substring(0, 10),
-            'tipe': 'pemasukan',
-            'id_kategori': 4, // Penerimaan Piutang / Bonus
-            'jumlah': amount,
-            'keterangan': 'Penerimaan Piutang dari $debtorName${note != null && note.isNotEmpty ? " ($note)" : ""}',
-          });
-        }
+      // 3. Otomatis Rekam ke Tabel Transaksi agar Saldo Kas Riil Terupdate
+      if (type == 'hutang') {
+        // Bayar Hutang -> Mengurangi Saldo Kas (Pengeluaran)
+        await txn.insert('transaksi', {
+          'tanggal': paymentDate.toIso8601String().substring(0, 10),
+          'tipe': 'pengeluaran',
+          'id_kategori': 8, // Tagihan & Pembayaran Hutang
+          'jumlah': amount,
+          'keterangan': 'Pelunasan/Cicilan Hutang ke $debtorName${note != null && note.isNotEmpty ? " ($note)" : ""}',
+        });
+      } else {
+        // Terima Piutang -> Menambah Saldo Kas (Pemasukan)
+        await txn.insert('transaksi', {
+          'tanggal': paymentDate.toIso8601String().substring(0, 10),
+          'tipe': 'pemasukan',
+          'id_kategori': 4, // Penerimaan Piutang / Bonus
+          'jumlah': amount,
+          'keterangan': 'Penerimaan Piutang dari $debtorName${note != null && note.isNotEmpty ? " ($note)" : ""}',
+        });
       }
     });
   }
 
   Future<int> deleteDebt(int id) async {
     final db = await database;
-    return await db.delete('hutang', where: 'id = ?', whereArgs: [id]);
+    return await db.transaction((txn) async {
+      await txn.delete('pembayaran_hutang', where: 'id_hutang = ?', whereArgs: [id]);
+      return await txn.delete('hutang', where: 'id = ?', whereArgs: [id]);
+    });
   }
 
   // ==================== TABUNGAN & IMPIAN CRUD ====================
@@ -949,8 +972,25 @@ class DatabaseHelper {
   }
 
   Future<void> addSavingDeposit(int savingId, double amount, DateTime depositDate, {String? note}) async {
+    if (amount <= 0) {
+      throw Exception('Nominal setoran harus lebih dari 0');
+    }
     final db = await database;
     await db.transaction((txn) async {
+      final saveMap = await txn.query('tabungan', where: 'id = ?', whereArgs: [savingId]);
+      if (saveMap.isEmpty) {
+        throw Exception('Target tabungan tidak ditemukan');
+      }
+
+      // Validasi saldo kas mencukupi sebelum setor tabungan
+      final inRows = await txn.rawQuery("SELECT COALESCE(SUM(jumlah), 0) as total FROM transaksi WHERE tipe = 'pemasukan'");
+      final outRows = await txn.rawQuery("SELECT COALESCE(SUM(jumlah), 0) as total FROM transaksi WHERE tipe = 'pengeluaran'");
+      final saldoKas = ((inRows.first['total'] as num?)?.toDouble() ?? 0.0) -
+          ((outRows.first['total'] as num?)?.toDouble() ?? 0.0);
+      if (amount > saldoKas + 0.01) {
+        throw Exception('Saldo kas tidak mencukupi untuk setoran tabungan ini');
+      }
+
       // 1. Simpan riwayat setoran
       await txn.insert('setoran_tabungan', {
         'id_tabungan': savingId,
@@ -960,34 +1000,34 @@ class DatabaseHelper {
       });
 
       // 2. Update saldo tabungan
-      final saveMap = await txn.query('tabungan', where: 'id = ?', whereArgs: [savingId]);
-      if (saveMap.isNotEmpty) {
-        final savingName = saveMap.first['nama_tabungan']?.toString() ?? 'Tabungan Impian';
-        final currentCollected = double.tryParse(saveMap.first['saldo_terkumpul']?.toString() ?? '0') ?? 0.0;
-        final targetAmount = double.tryParse(saveMap.first['target_jumlah']?.toString() ?? '0') ?? 0.0;
-        final newCollected = currentCollected + amount;
-        final newStatus = newCollected >= targetAmount ? 'tercapai' : 'berlangsung';
+      final savingName = saveMap.first['nama_tabungan']?.toString() ?? 'Tabungan Impian';
+      final currentCollected = double.tryParse(saveMap.first['saldo_terkumpul']?.toString() ?? '0') ?? 0.0;
+      final targetAmount = double.tryParse(saveMap.first['target_jumlah']?.toString() ?? '0') ?? 0.0;
+      final newCollected = currentCollected + amount;
+      final newStatus = (targetAmount > 0 && newCollected >= targetAmount) ? 'tercapai' : 'berlangsung';
 
-        await txn.update('tabungan', {
-          'saldo_terkumpul': newCollected,
-          'status': newStatus,
-        }, where: 'id = ?', whereArgs: [savingId]);
+      await txn.update('tabungan', {
+        'saldo_terkumpul': newCollected,
+        'status': newStatus,
+      }, where: 'id = ?', whereArgs: [savingId]);
 
-        // 3. Otomatis Rekam ke Tabel Transaksi (Setor Tabungan mengurangi kas utama)
-        await txn.insert('transaksi', {
-          'tanggal': depositDate.toIso8601String().substring(0, 10),
-          'tipe': 'pengeluaran',
-          'id_kategori': 3, // Investasi & Tabungan
-          'jumlah': amount,
-          'keterangan': 'Setor Tabungan Impian: $savingName${note != null && note.isNotEmpty ? " ($note)" : ""}',
-        });
-      }
+      // 3. Otomatis Rekam ke Tabel Transaksi (Setor Tabungan mengurangi kas utama)
+      await txn.insert('transaksi', {
+        'tanggal': depositDate.toIso8601String().substring(0, 10),
+        'tipe': 'pengeluaran',
+        'id_kategori': 3, // Investasi & Tabungan
+        'jumlah': amount,
+        'keterangan': 'Setor Tabungan Impian: $savingName${note != null && note.isNotEmpty ? " ($note)" : ""}',
+      });
     });
   }
 
   Future<int> deleteSaving(int id) async {
     final db = await database;
-    return await db.delete('tabungan', where: 'id = ?', whereArgs: [id]);
+    return await db.transaction((txn) async {
+      await txn.delete('setoran_tabungan', where: 'id_tabungan = ?', whereArgs: [id]);
+      return await txn.delete('tabungan', where: 'id = ?', whereArgs: [id]);
+    });
   }
 
   Future<void> resetAllTransactionsData() async {
@@ -1424,7 +1464,46 @@ class DatabaseHelper {
 
   Future<void> deleteCreditHistoryItem(int historyId) async {
     final db = await database;
-    await db.delete('riwayat_kredit', where: 'id = ?', whereArgs: [historyId]);
+    await db.transaction((txn) async {
+      final rows = await txn.query('riwayat_kredit', where: 'id = ?', whereArgs: [historyId]);
+      if (rows.isNotEmpty) {
+        final h = rows.first;
+        final idKredit = h['id_kredit'] as int;
+        final tipeAksi = (h['tipe_aksi'] ?? '').toString();
+        final jumlah = (h['jumlah'] as num?)?.toDouble() ?? 0.0;
+        final tanggal = (h['tanggal'] ?? '').toString();
+
+        final kreditRows = await txn.query('kredit_paylater', where: 'id = ?', whereArgs: [idKredit]);
+        if (kreditRows.isNotEmpty && jumlah > 0) {
+          final akun = CreditModel.fromMap(kreditRows.first);
+          if (tipeAksi == 'bayar') {
+            // Hapus transaksi pembayaran terkait bila masih ada di tabel transaksi
+            final txRows = await txn.rawQuery(
+              '''
+              SELECT id FROM transaksi
+              WHERE tipe = 'pengeluaran'
+                AND ABS(jumlah - ?) < 0.01
+                AND LOWER(COALESCE(keterangan, '')) LIKE ?
+              ORDER BY CASE WHEN tanggal = ? THEN 0 ELSE 1 END, id DESC
+              LIMIT 1
+              ''',
+              [jumlah, '%(${akun.namaAkun.toLowerCase()})%', tanggal],
+            );
+            if (txRows.isNotEmpty) {
+              await txn.delete('transaksi', where: 'id = ?', whereArgs: [txRows.first['id']]);
+            }
+            // Kembalikan limit terpakai (hutang kartu naik lagi)
+            final restored = (akun.limitTerpakai + jumlah).clamp(0.0, akun.totalLimit);
+            await txn.update('kredit_paylater', {'limit_terpakai': restored}, where: 'id = ?', whereArgs: [idKredit]);
+          } else if (tipeAksi == 'pakai') {
+            // Batalkan pemakaian (hutang kartu berkurang)
+            final reduced = (akun.limitTerpakai - jumlah).clamp(0.0, akun.totalLimit);
+            await txn.update('kredit_paylater', {'limit_terpakai': reduced}, where: 'id = ?', whereArgs: [idKredit]);
+          }
+        }
+      }
+      await txn.delete('riwayat_kredit', where: 'id = ?', whereArgs: [historyId]);
+    });
   }
 
   Future<List<CreditHistoryModel>> getCreditHistory({int? idKredit}) async {

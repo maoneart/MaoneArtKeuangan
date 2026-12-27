@@ -441,7 +441,19 @@ class _DepositSavingModalState extends ConsumerState<DepositSavingModal> {
       note: _noteController.text.trim().isEmpty ? null : _noteController.text.trim(),
     );
 
-    await ref.read(financialControllerProvider.notifier).addSavingDeposit(deposit);
+    try {
+      await ref.read(financialControllerProvider.notifier).addSavingDeposit(deposit);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString().replaceFirst('Exception: ', '')),
+            backgroundColor: AppTheme.redMain,
+          ),
+        );
+      }
+      return;
+    }
     if (mounted) {
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(

@@ -316,23 +316,18 @@ class FinancialController extends StateNotifier<AsyncValue<void>> {
   }
 
   Future<void> payDebt(int debtId, double amount, DateTime paymentDate, {String? note}) async {
-    try {
-      final db = ref.read(databaseProvider);
-      await db.addDebtPayment(debtId, amount, paymentDate, note: note);
-      PhpMyAdminService.payDebtRemote(debtId, amount, paymentDate, note: note).ignore();
-      ref.invalidate(debtsProvider);
-      ref.invalidate(transactionsProvider);
-      ref.invalidate(financialSummaryProvider);
-      _autoSyncToPhpMyAdmin();
-    } catch (_) {}
+    final db = ref.read(databaseProvider);
+    await db.addDebtPayment(debtId, amount, paymentDate, note: note);
+    PhpMyAdminService.payDebtRemote(debtId, amount, paymentDate, note: note).ignore();
+    _refreshAll();
+    _autoSyncToPhpMyAdmin();
   }
 
   Future<void> deleteDebt(int id) async {
     try {
       final db = ref.read(databaseProvider);
       await db.deleteDebt(id);
-      ref.invalidate(debtsProvider);
-      ref.invalidate(financialSummaryProvider);
+      _refreshAll();
       _autoSyncToPhpMyAdmin();
     } catch (_) {}
   }
@@ -341,20 +336,16 @@ class FinancialController extends StateNotifier<AsyncValue<void>> {
     try {
       final db = ref.read(databaseProvider);
       await db.insertSaving(saving);
-      ref.invalidate(savingsProvider);
-      ref.invalidate(financialSummaryProvider);
+      _refreshAll();
       _autoSyncToPhpMyAdmin();
     } catch (_) {}
   }
 
   Future<void> depositSaving(int savingId, double amount, DateTime depositDate, {String? note}) async {
-    try {
-      final db = ref.read(databaseProvider);
-      await db.addSavingDeposit(savingId, amount, depositDate, note: note);
-      ref.invalidate(savingsProvider);
-      ref.invalidate(financialSummaryProvider);
-      _autoSyncToPhpMyAdmin();
-    } catch (_) {}
+    final db = ref.read(databaseProvider);
+    await db.addSavingDeposit(savingId, amount, depositDate, note: note);
+    _refreshAll();
+    _autoSyncToPhpMyAdmin();
   }
 
   Future<void> addSavingDeposit(SavingDepositModel deposit) async {
@@ -365,8 +356,7 @@ class FinancialController extends StateNotifier<AsyncValue<void>> {
     try {
       final db = ref.read(databaseProvider);
       await db.deleteSaving(id);
-      ref.invalidate(savingsProvider);
-      ref.invalidate(financialSummaryProvider);
+      _refreshAll();
       _autoSyncToPhpMyAdmin();
     } catch (_) {}
   }
