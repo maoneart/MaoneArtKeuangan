@@ -9,6 +9,7 @@ import '../providers/financial_provider.dart';
 import '../utils/currency_formatter.dart';
 import '../widgets/ios_mesh_background.dart';
 import '../widgets/maoneart_modal.dart';
+import '../widgets/month_picker_modal.dart';
 
 class CreditsScreen extends ConsumerStatefulWidget {
   const CreditsScreen({super.key});
@@ -1675,11 +1676,13 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
     var allHistory = await db.getCreditHistory(idKredit: idKredit);
     if (!mounted) return;
 
-    // Default filter: Riwayat per-kartu -> 'bulan_ini', Mutasi semua kartu -> '3_bulan'
-    String selectedFilter = idKredit != null ? 'bulan_ini' : '3_bulan';
+    final nowInit = DateTime.now();
+    final currentYm = '${nowInit.year}-${nowInit.month.toString().padLeft(2, '0')}';
+    // Default filter: Riwayat per-kartu -> bulan ini ('YYYY-MM'), Mutasi semua kartu -> '3_bulan'
+    String selectedFilter = idKredit != null ? currentYm : '3_bulan';
 
     List<CreditHistoryModel> applyFilter(List<CreditHistoryModel> source, String filter) {
-      if (filter == 'semua') return source;
+      if (filter == 'semua' || filter == 'all') return source;
       final now = DateTime.now();
       return source.where((h) {
         final dt = DateTime.tryParse(h.tanggal);
@@ -1687,9 +1690,19 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
         if (filter == 'bulan_ini') {
           return dt.year == now.year && dt.month == now.month;
         }
-        final monthsBack = filter == '3_bulan' ? 3 : 6;
-        final cutoff = DateTime(now.year, now.month - monthsBack, now.day);
-        return !dt.isBefore(cutoff);
+        if (filter == '3_bulan' || filter == '6_bulan') {
+          final monthsBack = filter == '3_bulan' ? 3 : 6;
+          final cutoff = DateTime(now.year, now.month - monthsBack, now.day);
+          return !dt.isBefore(cutoff);
+        }
+        // Format 'YYYY-MM' atau 'YYYY' dari MonthPickerModal
+        if (RegExp(r'^\d{4}-\d{2}$').hasMatch(filter)) {
+          return h.tanggal.startsWith(filter);
+        }
+        if (RegExp(r'^\d{4}$').hasMatch(filter)) {
+          return h.tanggal.startsWith(filter);
+        }
+        return true;
       }).toList();
     }
 
@@ -1726,8 +1739,65 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: [
+                            // Tombol Pilih Bulan spesifik (termasuk bulan-bulan sebelumnya)
+                            GestureDetector(
+                              onTap: () {
+                                final pickerCurrent = RegExp(r'^\d{4}(-\d{2})?$').hasMatch(selectedFilter)
+                                    ? selectedFilter
+                                    : currentYm;
+                                MonthPickerModal.show(
+                                  sheetCtx,
+                                  currentMonth: pickerCurrent,
+                                  onMonthSelected: (picked) {
+                                    setSheetState(() {
+                                      selectedFilter = picked == 'all' ? 'semua' : picked;
+                                    });
+                                  },
+                                );
+                              },
+                              child: Container(
+                                margin: const EdgeInsets.only(right: 8),
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                                decoration: BoxDecoration(
+                                  color: RegExp(r'^\d{4}(-\d{2})?$').hasMatch(selectedFilter) ? _iosBlue : _iosGroupedBg,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.calendar_month_rounded,
+                                      size: 14,
+                                      color: RegExp(r'^\d{4}(-\d{2})?$').hasMatch(selectedFilter)
+                                          ? Colors.white
+                                          : const Color(0xFF475569),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      RegExp(r'^\d{4}(-\d{2})?$').hasMatch(selectedFilter)
+                                          ? MonthPickerModal.formatPeriodLabel(selectedFilter)
+                                          : 'Pilih Bulan',
+                                      style: GoogleFonts.inter(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: RegExp(r'^\d{4}(-\d{2})?$').hasMatch(selectedFilter)
+                                            ? Colors.white
+                                            : const Color(0xFF475569),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 2),
+                                    Icon(
+                                      Icons.keyboard_arrow_down_rounded,
+                                      size: 15,
+                                      color: RegExp(r'^\d{4}(-\d{2})?$').hasMatch(selectedFilter)
+                                          ? Colors.white
+                                          : const Color(0xFF475569),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                             for (final opt in const [
-                              ('bulan_ini', 'Bulan Ini'),
                               ('3_bulan', '3 Bulan'),
                               ('6_bulan', '6 Bulan'),
                               ('semua', 'Semua'),
