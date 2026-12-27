@@ -111,7 +111,7 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                             Text(
                               'Paylater & Kartu Kredit',
                               style: GoogleFonts.inter(
-                                fontSize: 18,
+                                fontSize: 19,
                                 fontWeight: FontWeight.w800,
                                 color: const Color(0xFF0F172A),
                                 letterSpacing: -0.4,
@@ -122,67 +122,90 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
                             Text(
                               'Pantau limit, pemakaian, tagihan & kenaikan limit',
                               style: GoogleFonts.inter(
-                                fontSize: 11,
-                                color: const Color(0xFF1E293B),
+                                fontSize: 11.5,
+                                color: const Color(0xFF475569),
                                 fontWeight: FontWeight.w600,
                               ),
-                              maxLines: 2,
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: () => _openHistorySheet(),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.85),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: Colors.white, width: 1.2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.04),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.history_rounded, size: 16, color: Color(0xFF0F172A)),
-                              const SizedBox(width: 4),
-                              Text(
-                                'Mutasi',
-                                style: GoogleFonts.inter(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF0F172A),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  // Baris Aksi Lega & Simetris (Mutasi Semua & Tambah Kartu)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => _openHistorySheet(),
+                          child: Container(
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.88),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: Colors.white, width: 1.2),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.04),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.history_rounded, size: 17, color: Color(0xFF0F172A)),
+                                const SizedBox(width: 6),
+                                Text(
+                                  'Mutasi Semua',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: const Color(0xFF0F172A),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: _openAddModal,
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: _iosBlue,
-                            borderRadius: BorderRadius.circular(13),
-                            boxShadow: [
-                              BoxShadow(
-                                color: _iosBlue.withValues(alpha: 0.28),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: _openAddModal,
+                          child: Container(
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: _iosBlue,
+                              borderRadius: BorderRadius.circular(14),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: _iosBlue.withValues(alpha: 0.28),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.add_rounded, color: Colors.white, size: 18),
+                                const SizedBox(width: 5),
+                                Text(
+                                  'Tambah Kartu',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          child: const Icon(Icons.add_rounded, color: Colors.white, size: 24),
                         ),
                       ),
                     ],
