@@ -563,6 +563,95 @@ class DatabaseHelper {
           whereArgs: [debtId],
         );
       }
+      return;
+    }
+
+    // 3. Cek apakah setoran Tabungan Impian
+    String? savingName;
+    String? oldSavingNote;
+    final flutterSavingMatch = RegExp(
+      r'^Setor Tabungan Impian:\s+(.+?)(?:\s+\((.*)\))?$',
+    ).firstMatch(oldNote);
+    final initSavingMatch = RegExp(
+      r'^Setoran Awal Tabungan:\s+(.+)$',
+    ).firstMatch(oldNote);
+    final webSavingMatch = RegExp(
+      r'^Setor Tabungan Impian \((.+?)\):\s*(.*)$',
+    ).firstMatch(oldNote);
+
+    if (flutterSavingMatch != null) {
+      savingName = flutterSavingMatch.group(1)?.trim();
+      oldSavingNote = flutterSavingMatch.group(2)?.trim() ?? '';
+    } else if (initSavingMatch != null) {
+      savingName = initSavingMatch.group(1)?.trim();
+      oldSavingNote = 'Setoran awal';
+    } else if (webSavingMatch != null) {
+      savingName = webSavingMatch.group(1)?.trim();
+      oldSavingNote = webSavingMatch.group(2)?.trim() ?? '';
+    }
+
+    if (savingName != null && savingName.isNotEmpty) {
+      final savingRows = await txn.rawQuery(
+        'SELECT * FROM tabungan WHERE LOWER(nama_tabungan) = LOWER(?) LIMIT 1',
+        [savingName],
+      );
+      if (savingRows.isNotEmpty) {
+        final saving = savingRows.first;
+        final savingId = saving['id'] as int;
+        final currentCollected = double.tryParse(saving['saldo_terkumpul']?.toString() ?? '0') ?? 0.0;
+        final targetAmount = double.tryParse(saving['target_jumlah']?.toString() ?? '0') ?? 0.0;
+
+        final depRows = await txn.rawQuery(
+          '''
+          SELECT id FROM setoran_tabungan
+          WHERE id_tabungan = ? AND ABS(jumlah_setor - ?) < 0.01 AND tanggal_setor = ?
+          ORDER BY CASE WHEN COALESCE(keterangan, '') = ? THEN 0 ELSE 1 END, id DESC
+          LIMIT 1
+          ''',
+          [savingId, oldAmount, oldDate, oldSavingNote ?? ''],
+        );
+
+        if (depRows.isNotEmpty) {
+          final depId = depRows.first['id'];
+          if (isDelete) {
+            await txn.delete('setoran_tabungan', where: 'id = ?', whereArgs: [depId]);
+          } else {
+            String? updatedSavingNote = oldSavingNote;
+            if (newNote != null) {
+              final m1 = RegExp(r'^Setor Tabungan Impian:\s+.+?\s+\((.*)\)$').firstMatch(newNote.trim());
+              final m2 = RegExp(r'^Setor Tabungan Impian \(.+?\):\s*(.*)$').firstMatch(newNote.trim());
+              if (m1 != null) {
+                updatedSavingNote = m1.group(1)?.trim();
+              } else if (m2 != null) {
+                updatedSavingNote = m2.group(1)?.trim();
+              }
+            }
+            await txn.update(
+              'setoran_tabungan',
+              {
+                'jumlah_setor': newAmount ?? oldAmount,
+                'tanggal_setor': newDate ?? oldDate,
+                if (updatedSavingNote != null) 'keterangan': updatedSavingNote,
+              },
+              where: 'id = ?',
+              whereArgs: [depId],
+            );
+          }
+        }
+
+        // Untuk tabungan: delta > 0 -> saldo_terkumpul bertambah; hapus / delta < 0 -> berkurang
+        final newCollected = (currentCollected + delta).clamp(0.0, double.infinity);
+        final newStatus = (targetAmount > 0 && newCollected >= targetAmount) ? 'tercapai' : 'berlangsung';
+        await txn.update(
+          'tabungan',
+          {
+            'saldo_terkumpul': newCollected,
+            'status': newStatus,
+          },
+          where: 'id = ?',
+          whereArgs: [savingId],
+        );
+      }
     }
   }
 

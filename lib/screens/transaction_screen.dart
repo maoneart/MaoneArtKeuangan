@@ -403,7 +403,7 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
 
     final noteText = (tx.note ?? '').trim();
     final isLinkedPayment = RegExp(
-      r'^(Bayar (Kartu Kredit|Paylater) \(.+?\):|Pelunasan/Cicilan Hutang ke |Penerimaan Piutang dari |Bayar .+? \(.+?\):)',
+      r'^(Bayar (Kartu Kredit|Paylater) \(.+?\):|Pelunasan/Cicilan Hutang ke |Penerimaan Piutang dari |Bayar .+? \(.+?\):|Setor Tabungan Impian[: ]|Setoran Awal Tabungan:)',
     ).hasMatch(noteText);
 
     final categories = await ref.read(categoriesProvider.future);
