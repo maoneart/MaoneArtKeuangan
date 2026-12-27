@@ -390,6 +390,7 @@ class FinancialController extends StateNotifier<AsyncValue<void>> {
     final db = ref.read(databaseProvider);
     await db.insertCredit(credit);
     _refreshAll();
+    _autoSyncToPhpMyAdmin();
   }
 
   Future<void> useCreditLimit({
@@ -406,6 +407,7 @@ class FinancialController extends StateNotifier<AsyncValue<void>> {
       keterangan: keterangan,
     );
     _refreshAll();
+    _autoSyncToPhpMyAdmin();
   }
 
   Future<void> payCreditBill({
@@ -424,9 +426,7 @@ class FinancialController extends StateNotifier<AsyncValue<void>> {
       catatTransaksi: catatTransaksi,
     );
     _refreshAll();
-    if (catatTransaksi) {
-      _autoSyncToPhpMyAdmin();
-    }
+    _autoSyncToPhpMyAdmin();
   }
 
   Future<void> updateCreditLimit({
@@ -447,12 +447,14 @@ class FinancialController extends StateNotifier<AsyncValue<void>> {
       keterangan: keterangan,
     );
     _refreshAll();
+    _autoSyncToPhpMyAdmin();
   }
 
   Future<void> deleteCredit(int idKredit) async {
     final db = ref.read(databaseProvider);
     await db.deleteCredit(idKredit);
     _refreshAll();
+    _autoSyncToPhpMyAdmin();
   }
 
   Future<void> resetAllData() async {

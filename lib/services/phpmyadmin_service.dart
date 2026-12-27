@@ -339,7 +339,29 @@ class PhpMyAdminService {
       final localDebts = await db.getDebts();
       final localSavings = await db.getSavings();
       final localCategories = await db.getCategories();
+      final localCredits = await db.getCredits();
       final localApiKey = await GeminiService.getApiKey() ?? '';
+
+      final List<Map<String, dynamic>> localCreditsPayload = [];
+      for (final c in localCredits) {
+        final hist = await db.getCreditHistory(idKredit: c.id);
+        localCreditsPayload.add({
+          'nama_akun': c.namaAkun,
+          'tipe': c.tipe,
+          'total_limit': c.totalLimit,
+          'limit_terpakai': c.limitTerpakai,
+          'jatuh_tempo_hari': c.jatuhTempoHari,
+          'keterangan': c.keterangan ?? '',
+          'history': hist.map((h) => {
+            'tipe_aksi': h.tipeAksi,
+            'jumlah': h.jumlah,
+            'limit_sebelum': h.limitSebelum,
+            'limit_sesudah': h.limitSesudah,
+            'tanggal': h.tanggal,
+            'keterangan': h.keterangan ?? '',
+          }).toList(),
+        });
+      }
 
       final List<Map<String, dynamic>> localDebtPayments = [];
       for (final d in localDebts) {
@@ -396,6 +418,7 @@ class PhpMyAdminService {
           'status': s.status,
           'note': s.note ?? '',
         }).toList(),
+        'credits': localCreditsPayload,
       };
 
       http.Response? response;
@@ -440,12 +463,14 @@ class PhpMyAdminService {
         final serverDebts = serverData['debts'] as List? ?? [];
         final serverSavings = serverData['savings'] as List? ?? [];
         final serverCats = serverData['categories'] as List? ?? [];
+        final serverCredits = serverData['credits'] as List? ?? [];
 
         await db.syncMasterFromServer(
           serverTransactions: serverTxs,
           serverDebts: serverDebts,
           serverSavings: serverSavings,
           serverCategories: serverCats,
+          serverCredits: serverCredits,
         );
 
         restoredTxs = serverTxs.length;
@@ -530,12 +555,14 @@ class PhpMyAdminService {
         final serverDebts = serverData['debts'] as List? ?? [];
         final serverSavings = serverData['savings'] as List? ?? [];
         final serverCats = serverData['categories'] as List? ?? [];
+        final serverCredits = serverData['credits'] as List? ?? [];
 
         await db.syncMasterFromServer(
           serverTransactions: serverTxs,
           serverDebts: serverDebts,
           serverSavings: serverSavings,
           serverCategories: serverCats,
+          serverCredits: serverCredits,
         );
 
         restoredTxs = serverTxs.length;

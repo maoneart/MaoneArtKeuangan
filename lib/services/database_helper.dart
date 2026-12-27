@@ -1090,6 +1090,7 @@ class DatabaseHelper {
     required List<dynamic> serverDebts,
     required List<dynamic> serverSavings,
     required List<dynamic> serverCategories,
+    List<dynamic> serverCredits = const [],
   }) async {
     final db = await database;
     await db.transaction((txn) async {
@@ -1269,6 +1270,53 @@ class DatabaseHelper {
                     'keterangan': dNote,
                   });
                 }
+              }
+            }
+          }
+        }
+      }
+
+      // 5. Sinkronisasi Kartu Kredit & Paylater (bila tersedia di server)
+      if (serverCredits.isNotEmpty) {
+        await txn.delete('riwayat_kredit');
+        await txn.delete('kredit_paylater');
+        try {
+          await txn.rawDelete("DELETE FROM sqlite_sequence WHERE name IN ('kredit_paylater', 'riwayat_kredit')");
+        } catch (_) {}
+
+        for (final item in serverCredits) {
+          if (item is Map<String, dynamic>) {
+            final id = int.tryParse(item['id']?.toString() ?? '0');
+            final nama = (item['nama_akun']?.toString() ?? '').trim();
+            final totalLimit = double.tryParse(item['total_limit']?.toString() ?? '0') ?? 0.0;
+            if (nama.isEmpty || totalLimit <= 0) continue;
+
+            final newCredId = await txn.insert('kredit_paylater', {
+              if (id != null && id > 0) 'id': id,
+              'nama_akun': nama,
+              'tipe': item['tipe']?.toString() ?? 'paylater',
+              'total_limit': totalLimit,
+              'limit_terpakai': double.tryParse(item['limit_terpakai']?.toString() ?? '0') ?? 0.0,
+              'jatuh_tempo_hari': int.tryParse(item['jatuh_tempo_hari']?.toString() ?? '0') ?? 0,
+              'keterangan': item['keterangan']?.toString() ?? '',
+            });
+
+            final actualCredId = (id != null && id > 0) ? id : newCredId;
+            final histList = item['history'] as List? ?? [];
+            for (final h in histList) {
+              if (h is Map<String, dynamic>) {
+                final hDate = h['tanggal']?.toString() ?? '';
+                final hAmt = double.tryParse(h['jumlah']?.toString() ?? '0') ?? 0.0;
+                if (hAmt <= 0 || hDate.isEmpty) continue;
+                await txn.insert('riwayat_kredit', {
+                  'id_kredit': actualCredId,
+                  'tipe_aksi': h['tipe_aksi']?.toString() ?? 'pakai',
+                  'jumlah': hAmt,
+                  'limit_sebelum': double.tryParse(h['limit_sebelum']?.toString() ?? '') ?? totalLimit,
+                  'limit_sesudah': double.tryParse(h['limit_sesudah']?.toString() ?? '') ?? totalLimit,
+                  'tanggal': hDate.substring(0, 10),
+                  'keterangan': h['keterangan']?.toString() ?? '',
+                });
               }
             }
           }
