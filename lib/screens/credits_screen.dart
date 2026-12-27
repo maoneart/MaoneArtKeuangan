@@ -1672,8 +1672,26 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
 
   Future<void> _openHistorySheet({int? idKredit, String? title}) async {
     final db = ref.read(databaseProvider);
-    var history = await db.getCreditHistory(idKredit: idKredit);
+    var allHistory = await db.getCreditHistory(idKredit: idKredit);
     if (!mounted) return;
+
+    // Default filter: Riwayat per-kartu -> 'bulan_ini', Mutasi semua kartu -> '3_bulan'
+    String selectedFilter = idKredit != null ? 'bulan_ini' : '3_bulan';
+
+    List<CreditHistoryModel> applyFilter(List<CreditHistoryModel> source, String filter) {
+      if (filter == 'semua') return source;
+      final now = DateTime.now();
+      return source.where((h) {
+        final dt = DateTime.tryParse(h.tanggal);
+        if (dt == null) return true;
+        if (filter == 'bulan_ini') {
+          return dt.year == now.year && dt.month == now.month;
+        }
+        final monthsBack = filter == '3_bulan' ? 3 : 6;
+        final cutoff = DateTime(now.year, now.month - monthsBack, now.day);
+        return !dt.isBefore(cutoff);
+      }).toList();
+    }
 
     showModalBottomSheet(
       context: context,
@@ -1682,113 +1700,150 @@ class _CreditsScreenState extends ConsumerState<CreditsScreen> {
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (ctx) => StatefulBuilder(
-        builder: (sheetCtx, setSheetState) => SafeArea(
-          top: false,
-          child: DraggableScrollableSheet(
-            expand: false,
-            initialChildSize: 0.65,
-            maxChildSize: 0.9,
-            minChildSize: 0.4,
-            builder: (_, scrollCtrl) {
-              final navBottom = MediaQuery.of(ctx).viewPadding.bottom;
-              return Padding(
-                padding: EdgeInsets.fromLTRB(20, 12, 20, navBottom + 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _sheetHandle(),
-                    Text(
-                      title != null ? 'Riwayat • $title' : 'Mutasi Paylater & Kartu Kredit',
-                      style: GoogleFonts.inter(fontSize: 17, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A)),
-                    ),
-                    const SizedBox(height: 12),
-                    Expanded(
-                      child: history.isEmpty
-                          ? Center(
-                              child: Text('Belum ada riwayat mutasi.', style: GoogleFonts.inter(color: const Color(0xFF64748B))),
-                            )
-                          : ListView.separated(
-                              controller: scrollCtrl,
-                              itemCount: history.length,
-                              separatorBuilder: (_, __) => Divider(height: 16, color: Colors.black.withValues(alpha: 0.06)),
-                              itemBuilder: (_, idx) {
-                                final h = history[idx];
-                                final isPakai = h.tipeAksi == 'pakai';
-                                final isBayar = h.tipeAksi == 'bayar';
-                                final color = isPakai ? _iosRed : (isBayar ? const Color(0xFF059669) : _iosBlue);
-                                final label = isPakai ? 'Pemakaian' : (isBayar ? 'Bayar Tagihan' : 'Edit Limit');
-                                final prefix = isPakai ? '-' : (isBayar ? '+' : '');
-                                return Row(
-                                  children: [
-                                    Container(
-                                      width: 38,
-                                      height: 38,
-                                      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(11)),
-                                      child: Icon(
-                                        isPakai
-                                            ? Icons.shopping_cart_rounded
-                                            : (isBayar ? Icons.check_circle_rounded : Icons.tune_rounded),
-                                        color: color,
-                                        size: 18,
-                                      ),
+        builder: (sheetCtx, setSheetState) {
+          final history = applyFilter(allHistory, selectedFilter);
+          return SafeArea(
+            top: false,
+            child: DraggableScrollableSheet(
+              expand: false,
+              initialChildSize: 0.7,
+              maxChildSize: 0.92,
+              minChildSize: 0.4,
+              builder: (_, scrollCtrl) {
+                final navBottom = MediaQuery.of(ctx).viewPadding.bottom;
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(20, 12, 20, navBottom + 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _sheetHandle(),
+                      Text(
+                        title != null ? 'Riwayat • $title' : 'Mutasi Paylater & Kartu Kredit',
+                        style: GoogleFonts.inter(fontSize: 17, fontWeight: FontWeight.w800, color: const Color(0xFF0F172A)),
+                      ),
+                      const SizedBox(height: 10),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (final opt in const [
+                              ('bulan_ini', 'Bulan Ini'),
+                              ('3_bulan', '3 Bulan'),
+                              ('6_bulan', '6 Bulan'),
+                              ('semua', 'Semua'),
+                            ]) ...[
+                              GestureDetector(
+                                onTap: () => setSheetState(() => selectedFilter = opt.$1),
+                                child: Container(
+                                  margin: const EdgeInsets.only(right: 8),
+                                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+                                  decoration: BoxDecoration(
+                                    color: selectedFilter == opt.$1 ? _iosBlue : _iosGroupedBg,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    opt.$2,
+                                    style: GoogleFonts.inter(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: selectedFilter == opt.$1 ? Colors.white : const Color(0xFF475569),
                                     ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            title == null && h.namaAkun != null ? '$label • ${h.namaAkun}' : label,
-                                            style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFF0F172A)),
-                                          ),
-                                          Text(
-                                            '${h.tanggal}${h.keterangan != null && h.keterangan!.isNotEmpty ? ' • ${h.keterangan}' : ''}',
-                                            style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF64748B)),
-                                          ),
-                                        ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: history.isEmpty
+                            ? Center(
+                                child: Text('Belum ada riwayat pada periode ini.', style: GoogleFonts.inter(color: const Color(0xFF64748B))),
+                              )
+                            : ListView.separated(
+                                controller: scrollCtrl,
+                                itemCount: history.length,
+                                separatorBuilder: (_, __) => Divider(height: 16, color: Colors.black.withValues(alpha: 0.06)),
+                                itemBuilder: (_, idx) {
+                                  final h = history[idx];
+                                  final isPakai = h.tipeAksi == 'pakai';
+                                  final isBayar = h.tipeAksi == 'bayar';
+                                  final color = isPakai ? _iosRed : (isBayar ? const Color(0xFF059669) : _iosBlue);
+                                  final label = isPakai ? 'Pemakaian' : (isBayar ? 'Bayar Tagihan' : 'Edit Limit');
+                                  final prefix = isPakai ? '-' : (isBayar ? '+' : '');
+                                  return Row(
+                                    children: [
+                                      Container(
+                                        width: 38,
+                                        height: 38,
+                                        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(11)),
+                                        child: Icon(
+                                          isPakai
+                                              ? Icons.shopping_cart_rounded
+                                              : (isBayar ? Icons.check_circle_rounded : Icons.tune_rounded),
+                                          color: color,
+                                          size: 18,
+                                        ),
                                       ),
-                                    ),
-                                    Text(
-                                      '$prefix${CurrencyFormatter.formatRupiah(h.jumlah)}',
-                                      style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w800, color: color),
-                                    ),
-                                    if (h.id != null) ...[
-                                      const SizedBox(width: 4),
-                                      IconButton(
-                                        icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFF94A3B8)),
-                                        padding: EdgeInsets.zero,
-                                        constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
-                                        onPressed: () async {
-                                          final ok = await MaoneArtModal.showConfirmModal(
-                                            context: sheetCtx,
-                                            title: 'Hapus Riwayat?',
-                                            message: 'Hapus catatan riwayat $label sebesar ${CurrencyFormatter.formatRupiah(h.jumlah)}? Limit terpakai & transaksi terkait akan otomatis disesuaikan.',
-                                            confirmText: 'Hapus',
-                                            cancelText: 'Batal',
-                                            isDanger: true,
-                                          );
-                                          if (ok == true) {
-                                            await db.deleteCreditHistoryItem(h.id!);
-                                            ref.invalidate(creditsProvider);
-                                            ref.invalidate(transactionsProvider);
-                                            ref.invalidate(financialSummaryProvider);
-                                            final refreshed = await db.getCreditHistory(idKredit: idKredit);
-                                            setSheetState(() => history = refreshed);
-                                          }
-                                        },
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              title == null && h.namaAkun != null ? '$label • ${h.namaAkun}' : label,
+                                              style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFF0F172A)),
+                                            ),
+                                            Text(
+                                              '${h.tanggal}${h.keterangan != null && h.keterangan!.isNotEmpty ? ' • ${h.keterangan}' : ''}',
+                                              style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF64748B)),
+                                            ),
+                                          ],
+                                        ),
                                       ),
+                                      Text(
+                                        '$prefix${CurrencyFormatter.formatRupiah(h.jumlah)}',
+                                        style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w800, color: color),
+                                      ),
+                                      if (h.id != null) ...[
+                                        const SizedBox(width: 4),
+                                        IconButton(
+                                          icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFF94A3B8)),
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                                          onPressed: () async {
+                                            final ok = await MaoneArtModal.showConfirmModal(
+                                              context: sheetCtx,
+                                              title: 'Hapus Riwayat?',
+                                              message: 'Hapus catatan riwayat $label sebesar ${CurrencyFormatter.formatRupiah(h.jumlah)}? Limit terpakai & transaksi terkait akan otomatis disesuaikan.',
+                                              confirmText: 'Hapus',
+                                              cancelText: 'Batal',
+                                              isDanger: true,
+                                            );
+                                            if (ok == true) {
+                                              await db.deleteCreditHistoryItem(h.id!);
+                                              ref.invalidate(creditsProvider);
+                                              ref.invalidate(transactionsProvider);
+                                              ref.invalidate(financialSummaryProvider);
+                                              final refreshed = await db.getCreditHistory(idKredit: idKredit);
+                                              setSheetState(() => allHistory = refreshed);
+                                            }
+                                          },
+                                        ),
+                                      ],
                                     ],
-                                  ],
-                                );
-                              },
-                            ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
+                                  );
+                                },
+                              ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          );
+        },
       ),
     );
   }
