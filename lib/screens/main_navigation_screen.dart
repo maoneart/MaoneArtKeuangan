@@ -1,9 +1,11 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../providers/financial_provider.dart';
 import '../utils/app_theme.dart';
+import '../widgets/maoneart_modal.dart';
 import 'home_screen.dart';
 import 'transaction_screen.dart';
 import 'ai_chat_screen.dart';
@@ -35,6 +37,25 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     setState(() => _currentIndex = index);
   }
 
+  Future<void> _handleBackPress() async {
+    if (_currentIndex != 0) {
+      setState(() => _currentIndex = 0);
+      return;
+    }
+    final shouldExit = await MaoneArtModal.showConfirmModal(
+      context: context,
+      title: 'Keluar Aplikasi?',
+      message: 'Apakah Anda yakin ingin keluar dari MaoneArt Keuangan?',
+      confirmText: 'Ya, Keluar',
+      cancelText: 'Tidak',
+      isDanger: true,
+      icon: Icons.exit_to_app_rounded,
+    );
+    if (shouldExit == true) {
+      SystemNavigator.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final safePadding = MediaQuery.of(context).padding;
@@ -54,7 +75,12 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
       final railContentWidth = 92.0;
       final totalRailWidth = railContentWidth + leftInset;
 
-      return Scaffold(
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _handleBackPress();
+        },
+        child: Scaffold(
         backgroundColor: AppTheme.bgApp,
         body: Row(
           children: [
@@ -170,11 +196,17 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
             ),
           ],
         ),
-      );
+      ),
+    );
     }
 
     // Portrait Mode Floating Glassmorphism Bottom Navigation Bar
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _handleBackPress();
+      },
+      child: Scaffold(
       backgroundColor: const Color(0xFFF4F7FF),
       extendBody: true,
       body: IndexedStack(
@@ -219,6 +251,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 

@@ -703,14 +703,34 @@ class DatabaseHelper {
   }
 
   Future<int> updateTransaction(TransactionModel transaction) async {
+    if (transaction.amount <= 0) {
+      throw Exception('Nominal transaksi harus lebih dari 0');
+    }
     final db = await database;
     return await db.transaction((txn) async {
       if (transaction.id != null) {
         final rows = await txn.query('transaksi', where: 'id = ?', whereArgs: [transaction.id]);
         if (rows.isNotEmpty) {
+          final oldTx = rows.first;
+          final oldAmount = (oldTx['jumlah'] as num?)?.toDouble() ?? 0.0;
+          final oldType = (oldTx['tipe'] ?? '').toString().toLowerCase();
+          final oldSigned = oldType == 'pemasukan' ? oldAmount : -oldAmount;
+          final newSigned = transaction.isIncome ? transaction.amount : -transaction.amount;
+          final cashImpact = newSigned - oldSigned;
+
+          if (cashImpact < -0.01) {
+            final inRows = await txn.rawQuery("SELECT COALESCE(SUM(jumlah), 0) as total FROM transaksi WHERE tipe = 'pemasukan'");
+            final outRows = await txn.rawQuery("SELECT COALESCE(SUM(jumlah), 0) as total FROM transaksi WHERE tipe = 'pengeluaran'");
+            final saldoKas = ((inRows.first['total'] as num?)?.toDouble() ?? 0.0) -
+                ((outRows.first['total'] as num?)?.toDouble() ?? 0.0);
+            if (saldoKas + cashImpact < -0.01) {
+              throw Exception('Saldo kas tidak mencukupi untuk perubahan transaksi ini');
+            }
+          }
+
           await _syncLinkedRecordsOnTxChange(
             txn,
-            oldTx: rows.first,
+            oldTx: oldTx,
             newAmount: transaction.amount,
             newDate: transaction.date.toIso8601String().substring(0, 10),
             newNote: transaction.note,
@@ -948,6 +968,16 @@ class DatabaseHelper {
     final db = await database;
     int newId = 0;
     await db.transaction((txn) async {
+      if (saving.collectedAmount > 0) {
+        final inRows = await txn.rawQuery("SELECT COALESCE(SUM(jumlah), 0) as total FROM transaksi WHERE tipe = 'pemasukan'");
+        final outRows = await txn.rawQuery("SELECT COALESCE(SUM(jumlah), 0) as total FROM transaksi WHERE tipe = 'pengeluaran'");
+        final saldoKas = ((inRows.first['total'] as num?)?.toDouble() ?? 0.0) -
+            ((outRows.first['total'] as num?)?.toDouble() ?? 0.0);
+        if (saving.collectedAmount > saldoKas + 0.01) {
+          throw Exception('Saldo kas tidak mencukupi untuk setoran awal tabungan ini');
+        }
+      }
+
       newId = await txn.insert('tabungan', saving.toMap());
       if (saving.collectedAmount > 0) {
         // 1. Simpan riwayat setoran awal

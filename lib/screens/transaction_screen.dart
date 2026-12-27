@@ -727,12 +727,23 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                                   amount: parsedAmount,
                                   note: finalNote,
                                 );
-                                await ref.read(financialControllerProvider.notifier).updateTransaction(updated);
-                                if (ctx.mounted) Navigator.pop(ctx);
-                                if (mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Transaksi berhasil diperbarui')),
-                                  );
+                                try {
+                                  await ref.read(financialControllerProvider.notifier).updateTransaction(updated);
+                                  if (ctx.mounted) Navigator.pop(ctx);
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Transaksi berhasil diperbarui')),
+                                    );
+                                  }
+                                } catch (e) {
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(e.toString().replaceFirst('Exception: ', '')),
+                                        backgroundColor: AppTheme.redMain,
+                                      ),
+                                    );
+                                  }
                                 }
                               },
                               style: ElevatedButton.styleFrom(

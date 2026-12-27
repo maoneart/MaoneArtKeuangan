@@ -286,13 +286,11 @@ class FinancialController extends StateNotifier<AsyncValue<void>> {
   }
 
   Future<void> updateTransaction(TransactionModel transaction) async {
-    try {
-      final db = ref.read(databaseProvider);
-      await db.updateTransaction(transaction);
-      PhpMyAdminService.updateTransactionRemote(transaction).ignore();
-      _refreshAll();
-      _autoSyncToPhpMyAdmin();
-    } catch (_) {}
+    final db = ref.read(databaseProvider);
+    await db.updateTransaction(transaction);
+    PhpMyAdminService.updateTransactionRemote(transaction).ignore();
+    _refreshAll();
+    _autoSyncToPhpMyAdmin();
   }
 
   Future<void> deleteTransaction(int id) async {
@@ -318,8 +316,10 @@ class FinancialController extends StateNotifier<AsyncValue<void>> {
   Future<void> payDebt(int debtId, double amount, DateTime paymentDate, {String? note}) async {
     final db = ref.read(databaseProvider);
     await db.addDebtPayment(debtId, amount, paymentDate, note: note);
-    PhpMyAdminService.payDebtRemote(debtId, amount, paymentDate, note: note).ignore();
     _refreshAll();
+    try {
+      await PhpMyAdminService.payDebtRemote(debtId, amount, paymentDate, note: note);
+    } catch (_) {}
     _autoSyncToPhpMyAdmin();
   }
 
@@ -333,12 +333,10 @@ class FinancialController extends StateNotifier<AsyncValue<void>> {
   }
 
   Future<void> addSaving(SavingModel saving) async {
-    try {
-      final db = ref.read(databaseProvider);
-      await db.insertSaving(saving);
-      _refreshAll();
-      _autoSyncToPhpMyAdmin();
-    } catch (_) {}
+    final db = ref.read(databaseProvider);
+    await db.insertSaving(saving);
+    _refreshAll();
+    _autoSyncToPhpMyAdmin();
   }
 
   Future<void> depositSaving(int savingId, double amount, DateTime depositDate, {String? note}) async {
