@@ -294,13 +294,11 @@ class FinancialController extends StateNotifier<AsyncValue<void>> {
   }
 
   Future<void> deleteTransaction(int id) async {
-    try {
-      final db = ref.read(databaseProvider);
-      await db.deleteTransaction(id);
-      PhpMyAdminService.deleteTransactionRemote(id).ignore();
-      _refreshAll();
-      _autoSyncToPhpMyAdmin();
-    } catch (_) {}
+    final db = ref.read(databaseProvider);
+    await db.deleteTransaction(id);
+    PhpMyAdminService.deleteTransactionRemote(id).ignore();
+    _refreshAll();
+    _autoSyncToPhpMyAdmin();
   }
 
   Future<void> addDebt(DebtModel debt) async {

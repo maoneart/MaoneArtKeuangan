@@ -747,9 +747,21 @@ class DatabaseHelper {
     return await db.transaction((txn) async {
       final rows = await txn.query('transaksi', where: 'id = ?', whereArgs: [id]);
       if (rows.isNotEmpty) {
+        final oldTx = rows.first;
+        final oldType = (oldTx['tipe'] ?? '').toString().toLowerCase();
+        final oldAmount = (oldTx['jumlah'] as num?)?.toDouble() ?? 0.0;
+        if (oldType == 'pemasukan' && oldAmount > 0) {
+          final inRows = await txn.rawQuery("SELECT COALESCE(SUM(jumlah), 0) as total FROM transaksi WHERE tipe = 'pemasukan'");
+          final outRows = await txn.rawQuery("SELECT COALESCE(SUM(jumlah), 0) as total FROM transaksi WHERE tipe = 'pengeluaran'");
+          final saldoKas = ((inRows.first['total'] as num?)?.toDouble() ?? 0.0) -
+              ((outRows.first['total'] as num?)?.toDouble() ?? 0.0);
+          if (saldoKas - oldAmount < -0.01) {
+            throw Exception('Tidak bisa menghapus pemasukan ini karena saldo kas akan menjadi minus. Hapus atau kurangi pengeluaran terlebih dahulu.');
+          }
+        }
         await _syncLinkedRecordsOnTxChange(
           txn,
-          oldTx: rows.first,
+          oldTx: oldTx,
           isDelete: true,
         );
       }

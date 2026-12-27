@@ -293,7 +293,7 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                             await _showEditTransactionModal(tx);
                             return false;
                           }
-                          return await showDialog(
+                          final confirmed = await showDialog<bool>(
                             context: context,
                             builder: (c) => AlertDialog(
                               backgroundColor: AppTheme.cardBg,
@@ -321,13 +321,28 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                               ],
                             ),
                           );
+                          if (confirmed != true) return false;
+                          try {
+                            await ref.read(financialControllerProvider.notifier).deleteTransaction(tx.id!);
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Transaksi berhasil dihapus')),
+                              );
+                            }
+                            return true;
+                          } catch (e) {
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(e.toString().replaceFirst('Exception: ', '')),
+                                  backgroundColor: AppTheme.redMain,
+                                ),
+                              );
+                            }
+                            return false;
+                          }
                         },
-                        onDismissed: (_) {
-                          ref.read(financialControllerProvider.notifier).deleteTransaction(tx.id!);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Transaksi berhasil dihapus')),
-                          );
-                        },
+                        onDismissed: (_) {},
                         child: GlassCard(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           child: Row(
